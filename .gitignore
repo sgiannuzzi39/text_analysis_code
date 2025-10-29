@@ -1,8 +1,11 @@
-echo "venv/
+# from project root
+cat >> .gitignore <<'EOF'
+venv/
 __pycache__/
 *.pyc
-*.log
+.DS_Store
 output/
 *.csv
-*.json
-.DS_Store" > .gitignore
+*.sqlite
+.ipynb_checkpoints/
+EOF
