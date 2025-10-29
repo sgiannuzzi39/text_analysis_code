@@ -9,3 +9,4 @@ output/
 *.sqlite
 .ipynb_checkpoints/
 EOF
+venv/
