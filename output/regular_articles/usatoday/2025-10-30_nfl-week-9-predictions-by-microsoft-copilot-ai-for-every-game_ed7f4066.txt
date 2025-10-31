@@ -1,0 +1,85 @@
+Title: 'NFL Week 9 predictions by Microsoft Copilot AI for every game'
+BylineMatch: visible_class:byline:Jacob Camenker USA TODAY
+Date (ISO): 2025-10-30T10:06:32.919894+00:00
+Date (raw): 2025-10-30T10:06:32.919894761Z
+Source URL: https://eu.usatoday.com/story/sports/nfl/2025/10/30/nfl-week-9-picks-predictions-ai/86965183007/
+
+Microsoft Copilot AI is starting to get pretty good at the whole "picking NFL games" thing.
+
+After posting an impressive mark of 13-2 in Week 7, Copilot was able to go 11-2 with its picks in Week 8. The only slip-ups for the chatbot came from picking the Cincinnati Bengals to beat the New York Jets and trusting the Atlanta Falcons to put a beatdown on the Miami Dolphins .
+
+Of course, it's worth noting that Copilot tends to pick the favorites across each matchup when assessing its picks. That isn't always the case, but typically, in weeks when favorites dominate, Copilot's results have been better than average.
+
+Will Copilot continue to pick favorites and perform well into Week 9? USA TODAY Sports is continuing its experiment using the AI chatbot to predict the results of every NFL game.
+
+Per usual, USA TODAY Sports used a simple process to collect Copilot's picks. The AI chatbot was prompted to pick a winner and provide a score for all 14 NFL Week 9 matchups. The basic form of the query used to generate the results was as follows:
+
+The input was repeated across the NFL's Week 9 matchups, with new teams being swapped in for each additional prompt.
+
+Typically, Copilot was able to interpret the prompt without issue. On occasion, the chatbot provided outdated or incorrect information, especially when assessing injured players across the NFL. This was not a major surprise, as some Large Language Models (LLMs) struggle to keep up with the latest sports news and updates.
+
+Copilot was simply prompted to reassess and correct these errors when they were produced.
+
+Below is a summation of Copilot's picks for Week 9, along with a brief, human-crafted analysis of each of the chatbot's answers.
+
+NFL VODCAST: Need more NFL news, takes and fantasy advice? USA TODAY Sports has you covered
+
+AI's take : Copilot is excited Lamar Jackson is returning for Thursday's game, noting the two-time MVP's presence "significantly boosts Baltimore's offensive ceiling." It noted both the Dolphins and Ravens "rank near the bottom" across key defensive metrics, including yards per play allowed and pressure rate, so it is anticipating a high-scoring game.
+
+Our take : Copilot is on the right side for this game, but should probably have a bit more confidence in the Ravens defense, as Baltimore is getting healthier on that side of the ball and just limited the Bears to 16 points in Week 8. The Ravens' performance across defensive metrics has been poor, but it should improve as they get key talent back in the lineup.
+
+AI's take : Copilot praised Joe Flacco for his performance across three starts with the Bengals but noted the team's defense hasn't done nearly enough to support him. That's why it's favoring the Bears and Caleb Williams , who the chatbot opined has shown "flashes of brilliance."
+
+Our take : The Bengals certainly do have one of the NFL's worst defenses, as they rank last in points per game allowed (31.6) and second-worst in defensive EPA per play. With Joe Flacco (shoulder) questionable for Sunday's game, it's hard to be optimistic about Cincinnati staying in this one.
+
+JOE FLACCO INJURY UPDATE: Bengals QB dealing with shoulder issue ahead of Week 9
+
+AI's take : The Lions have an advantage "in nearly every phase" over the Vikings, in Copilot's opinion. It noted J.J. McCarthy 's return as a wild card, as he has looked "serviceable" for just one quarter this season, while pointing out that Minnesota's "poor trench play" could be its undoing against a well-rested Lions team.
+
+Our take : McCarthy should eventually improve at quarterback if all goes well, but backing him after a six-week absence to spark the Vikings to a win doesn't seem like a smart move. We'll stick with Copilot on this one.
+
+AI's take : Interestingly, Copilot called Love "inconsistent" but believes he will have a good matchup against a Panthers team that has struggled to defend the pass this season. It also likes Green Bay's "opportunistic" defense and believes it will pressure Bryce Young into mistakes.
+
+Our take : The Panthers have lost by at least 16 points in all three of their games against teams with winning records. Given that, the Packers should be able to handle Carolina with ease.
+
+AI's take : Copilot was encouraged by Justin Herbert 's "dominant" performance against the Vikings and also praised Kimani Vidal and Ladd McConkey for stepping up. Meanwhile, the chatbot doesn't believe Cam Ward has the "consistent protection and veteran support" needed to mount anything more than a garbage-time resistance against the Chargers.
+
+Our take : Until the Titans show any signs of life, it will be hard to back them. Expect Herbert and Vidal to both have big games against a Tennessee defense that is weak all around.
+
+AI's take : Consider Copilot a skeptic of the Falcons' offense. The chatbot noted the unit becomes "one-dimensional" when Bijan Robinson is contained, and didn't seem confident either Michael Penix Jr. or Kirk Cousins would be able to replicate the production of Drake Maye , who is playing at "an elite level."
+
+Our take : Mike Vrabel has the Patriots playing well, as New England has allowed just 76 rushing yards per game, second-fewest in the NFL. That will make life tough on the Falcons' offense, so this score prediction could end up being one of Copilot's most accurate of the week.
+
+AI's take : Copilot is concerned about the impact losing Cam Skattebo could have on the Giants' offense and Jaxson Dart . It noted it trusts San Francisco's "veteran talent and coaching stability" to come through and earn the 49ers a victory.
+
+Our take : It's easy to understand Copilot's concerns, but it's worth noting the 49ers have the NFL's worst pressure rate this season. Dart has a 105.8 passer rating when kept clean compared to a 53.8 under pressure, so he could actually do better than expected in this matchup. So, this might end up being a tighter game than Copilot projects.
+
+WHEN WILL CAM SKATTEBO RETURN? Injury recovery timeline for Giants RB
+
+AI's take : Copilot wants to back an "explosive" Colts offense against a "porous and inconsistent" Steelers defense. The chatbot credited Jonathan Taylor with being in "MVP form" and thinks he and Daniel Jones will have big outings as the Colts score 30-plus points for a seventh time in nine games.
+
+Our take : Pittsburgh has allowed at least 33 points in back-to-back games and hasn't been able to cover well at all. It's hard to imagine them containing a lead-best Colts scoring offense (33.8 points per game) that has punted just 16 times all season.
+
+AI's take : Copilot is worried about the Texans' offensive line, which it notes "struggles under pressure." It also likes Denver's overall balance and expects the Broncos to win "a methodical, lower-scoring game."
+
+Our take : C.J. Stroud has certainly struggled under pressure this season, but Bo Nix has a tough matchup in Week 9 as well. The Texans rank No. 1 in defensive EPA per play and have allowed just six passing touchdowns to quarterbacks compared to seven interceptions. The Texans may have a chance to win this defensive slog, which figures to be a true coin-flip game.
+
+AI's take : Copilot expects the Jaguars to bounce back after losing in London. It noted the Raiders have shown "vulnerability against competent passing attacks" and that the emergence of Travis Hunter as an offensive weapon could help Jacksonville improve upon its middle-of-the-pack scoring offense ranking.
+
+Our take : It's hard to argue in support of the Raiders as long as Geno Smith , the NFL's leader in interceptions with 10, remains turnover-prone. Pete Carroll may eventually figure things out, but the Raiders may need an infusion of talent before that happens.
+
+AI's take : How does Copilot expect Tyler Shough to perform in his first-ever NFL start? It noted he had a "rough outing" in relief of Spencer Rattler last week and that playing behind a "struggling offensive line" won't help his cause. Meanwhile, the chatbot thinks Matthew Stafford is "playing at an elite level" and should be able to lead the Rams to an easy win.
+
+Our take : The Rams are coming off a bye and have had extra time to prepare to face one of the NFL's worst teams in the Saints. This is a good pick by Copilot.
+
+AI's take : Copilot is picking the Chiefs to win the most anticipated matchup of NFL Week 9. Why? Patrick Mahomes and the Kansas City offense are "firing on all cylinders," which should position the Chiefs to win a high-scoring game, in the chatbot's estimation.
+
+Our take : The Chiefs have scored at least 28 points in five consecutive games, so it will take a lot for the Bills to beat them. Josh Allen should still have a strong showing, however, so this may be another classic battle between the two AFC contenders that comes down to the final possession.
+
+AI's take : Copilot pointed out the Seahawks will have a significant rest advantage over the Commanders in this one. Seattle was on bye last week while Washington played (and lost) on "Monday Night Football" against the Chiefs. That may make it difficult for the Commanders to break through against what Copilot called "a top-10" Seattle defense and a "consistent" offensive attack led by Sam Darnold and Jaxon Smith-Njigba .
+
+Our take : If Jayden Daniels (hamstring) returns for this game, perhaps the Commanders will be able to put up more of a fight than anticipated. With Terry McLaurin (calf) out, it's hard to imagine Marcus Mariota leading his team to an upset victory.
+
+AI's take : Copilot expects a "Monday Night Football" shootout to close the week. It pointed out the Cowboys have scored at least 40 points in all three of their home games this season and that Dak Prescott , CeeDee Lamb and George Pickens should find a way to lead a strong attack against Arizona.
+
+Our take : The Cowboys had a terrible matchup against the Broncos last week. This week, they are getting a much weaker Cardinals defense that has been inconsistent. Expect a bounce back from Prescott and for Dallas to earn a key win ahead of its Week 10 bye.
