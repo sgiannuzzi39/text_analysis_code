@@ -1,0 +1,31 @@
+Title: Several Alaska Airlines flights canceled, delayed at Logan Airport due to IT outage
+BylineMatch: jsonld:author:, The Patriot Ledger
+Date (ISO): 2025-10-24T13:00:13+00:00
+Date (raw): 2025-10-24T13:00:13Z
+Source URL: https://www.patriotledger.com/story/business/travel/2025/10/24/alaska-airlines-it-outage-boston-logan-airport-flights-delayed-canceled-ground-stop/86872757007/
+
+Several Alaska Airlines flights were canceled or delayed at Boston's Logan International Airport due to an IT outage reported on Thursday, Oct. 23.
+
+The Seattle-based airline said the outage began around 6:30 p.m. ET and "impacted several of our key systems that enable us to run various operations," resulting in a temporary, systemwide ground stop .
+
+Alaska Airlines said that the outage started with a "failure at our primary data center" and was not cybersecurity-related.
+
+Although the ground stop was lifted on Oct. 24 at 2:30 a.m. ET, more than 229 Alaska Airlines and regional Horizon Air flights across the nation were canceled, the airline said .
+
+"We are working to get our operations back on track as quickly and safely as possible," Alaska Airlines said in a statement.
+
+Back in July, another IT outage snarled Alaska Airlines' system and grounded all mainline flights.
+
+As of 8 a.m. on Friday, Oct. 24, six Alaska Airlines flights were canceled and one was delayed at Logan Airport, according to the plane-tracking website FlightAware .
+
+On Thursday, Oct. 23, five Alaska Airlines flights were canceled and seven were delayed at Logan, FlightAware said.
+
+The airline said that more flight disruptions are likely as airplanes and flight crews are repositioned throughout its network.
+
+You can check the status of arriving and departing flights on Massport's Flight Status board .
+
+Alaska Airlines is offering a "flexible travel policy" for passengers who wish to change or cancel their flight due to the IT outage.
+
+Additionally, the airline said it is offering hotel accommodations, ground transportation, and meal vouchers to inconvenienced passengers who were scheduled to fly on Oct. 23 or Oct. 24 .
+
+Check Alaska Airlines' website for more information on this policy.

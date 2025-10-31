@@ -1,0 +1,59 @@
+Title: Police say license plate readers help solve crime. Why others in MA are concerned
+BylineMatch: jsonld:author:, MetroWest Daily News
+Date (ISO): 2025-10-21T08:46:58+00:00
+Date (raw): 2025-10-21T08:46:58Z
+Source URL: https://www.metrowestdailynews.com/story/news/local/2025/10/21/civil-rights-advocates-alarmed-ma-police-use-infrared-license-plate-cameras-flock-safety/86670589007/
+
+Advocates and lawmakers, including the American Civil Liberties Union (ACLU) of Massachusetts , are raising the alarm about police departments' use of so-called automatic license plate readers — cameras that capture vehicle information.
+
+The cameras use passive infrared motion detection to detect when a vehicle moves past it, according to the website of a company that manufactures the product, Flock Safety . The cameras take an image of the vehicle and alert local law enforcement whether its license plate is on a state or national crime database, and transmits and stores the images in the cloud, fully encrypted for a default period of 30 days.
+
+According to Flock , while it owns the devices (customers are not allowed to move, remove or relocate them), its clients own the data captured by sensors and can choose whether to share their data and with whom.
+
+In Framingham, the Police Department contracts with Flock for cameras and software. Paris Lewbel, a public relations manager with the company, did not make anybody from Flock available for an interview with the Daily News.
+
+Framingham Police Department spokesperson Lt. Rachel Mickens confirmed the department uses Flock cameras, which are in undisclosed locations.
+
+She said other police departments with whom the city has an agreement can search Framingham's database for investigative purposes, although a reason for the search is required and tracked within the system.
+
+'Giving us a place to start': Maine resort town will review police use of AI license plate cameras
+
+But Deputy Police Chief Sean Riley said he's not aware of Framingham's readers being used federally, and doesn't think the city has any agreements with federal agnecies to use the cameras.
+
+"They are a great law enforcement tool and they help us solve a lot of crimes," he said.
+
+However, civil rights advocates say that the more broadly information is shared, the more likely that information will be misused.
+
+Kade Crockford, director of technology and justice programs with the ACLU of Massachusetts , said license plate readers create dragnet surveillance of everyone, not just people suspected of crimes.
+
+Crockford told the Daily News that some Massachusetts police departments are sharing drivers' information with police throughout the country.
+
+"Through these records we got, we can see that many police departments across the country, including the Florida Highway Patrol, including Texas law enforcement, have access to Massachusetts data about where people are drving," Crockford said, noting that police departments in those states are required to do civil immigration enforcement.
+
+One case involved a Texas sheriff who allegedly used Flock Safety's search scan to locate and prosecute a woman accused of self-administering an abortion. Massachusetts license plates were queried in that search, according to Crockford.
+
+Crockford's understanding of prohibited uses is that while certain police departments are not allowed to use license plate data for immigration enforcement, an officer in another jurisdiction where it is legal could use a Massachusett's department's data for that purpose.
+
+Besides Framingham, other MetroWest communities that use license plate readers include Bellingham, Franklin, Marlborough, Medway and Waltham.
+
+"The idea that some sort of general rule that says you're not allowed to use this for immigration purposes is going to suffice is just a total fantasy," Crockford said. "The only way that the Waltham Police can ensure that jurisdictions outside Waltham are not using their Flock data for immigration purposes is to stop sharing it."
+
+With recent reports of Flock cameras being used to track down the Texas woman, legislation filed at the State House seeks to prohibit license plate data from being accessed except as required in a judicial proceeding.
+
+"We have real concerns that the existing license plate reader data sharing that Massachusetts police are engaged in does not comport with the Shield Law," Crockford said.
+
+'More work to do': Despite Trump's return, advocates say Mass. will remain oasis for abortion rights
+
+State Rep. Steve Owens, D-Watertown , filed a bill that seeks to prohibit the retention of data for longer than 14 days, with exceptions, or to be accessed from other government and non-government entities unless the information is sought with a valid search warrant.
+
+"We don't want people's comings and goings, no mater what they're doing, to be subject to these, without any sort of supervision or restrictions, these third parties, because we don't necessarily know who that data will go to," Owens told the Daily News.
+
+He said there's no accountability in how the data is being used, adding there's some reasonable suspicion that Immigration and Customs Enforceent is using the data to track people down.
+
+"If I am a police department and I'm trying to do the right thing and I'm obeying, you know, complying with the Shield Law, but I've got a contract with this third party and they don't have that agreement, then, you know, that's the loophole," Owens said.
+
+The Shield Act 2.0, which was signed into Massachusetts law this summer, prohibits state agencies and law enforcement from cooperating with other state of federal investigations into reproductive or gender-affirming health care provided in Massachusetts. Businesses that manage electronic health information are limited in sharing patient data connected to these services.
+
+In an email statement to the Daily News, state Senate President Karen Spilka, D-Ashland , said the law makes clear that the state protects health care and providers.
+
+“The Shield Act makes it clear that Massachusetts will protect health care providers and patients who are providing or seeking reproductive or gender-affirming health care in our state," she said. "Those protections include ensuring that Massachusetts state and local agencies do not provide information for, or otherwise cooperate with, out-of-state or federal investigations into legally-protected care."

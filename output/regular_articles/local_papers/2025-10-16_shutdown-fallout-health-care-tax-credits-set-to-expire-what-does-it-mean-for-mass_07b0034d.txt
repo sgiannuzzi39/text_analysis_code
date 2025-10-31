@@ -1,0 +1,71 @@
+Title: Shutdown fallout: Health care tax credits set to expire. What does it mean for Mass.?
+BylineMatch: jsonld:author:, The Worcester Telegram & Gazette
+Date (ISO): 2025-10-16T15:21:58+00:00
+Date (raw): 2025-10-16T15:21:58Z
+Source URL: https://www.telegram.com/story/business/2025/10/16/government-shutdown-massachusetts-impact/86696619007/
+
+With the federal government shutdown in its third week, congressional Democrats and Republicans have dug in their heels over a central issue.
+
+The battle involves enhanced premium tax credits in the Affordable Care Act.
+
+They’re set to expire after Dec. 31 and Democrats want them extended because without them, they argue, millions of Americans will be unable to afford health insurance.
+
+Congress enhanced the credits in 2021 through the American Rescue Plan Act so more Americans could afford insurance during the COVID-19 pandemic. They were extended in 2022 as part of the Inflation Reduction Act and since 2021 enrollment in insurance plans sold through the Affordable Care Act marketplace has more than doubled from 11 million to more than 24 million people, according to KFF, an independent health policy organization.
+
+The enhanced credits largely apply to those making more than 400% of the federal poverty level and therefore go to more middle income families.
+
+Republicans say the enhanced credits bloat the federal deficit. They're holding firm on passing a continuing resolution to reopen the government before any negotiations can happen on the credits. Sixty votes are needed in the U.S. Senate to move a continuing resolution forward and that means at least seven Democrats must support it. That hasn’t happened, so the shutdown continues.
+
+Not knowing what the future holds, there is heightened anxiety for millions of Americans including roughly 340,000 Massachusetts residents, who rely on the credits to afford health insurance.
+
+Massachusetts would lose $425 million annually in enhanced credits if they’re not extended, resulting in an average yearly premium increase of $1,364, according to the Massachusetts Health Connector, the state's version of the Affordable Care Act marketplace.
+
+Nationally, premium payments would spike by an average of 114% annually, from $888 in 2025 to $1,904 in 2026, according to KFF.
+
+The possibility of escalating premiums is “very concerning,” said Amie Shei, president and chief executive officer at the Health Foundation of Central Massachusetts. The number of uninsured will swell, said Shei, with more people unable to afford rising premiums. Anywhere from 34,000 to 57,000 Massachusetts residents could lose their insurance if the enhanced credits aren't extended, according to KFF.
+
+Others will face hard decisions about whether to pay for insurance or basic necessities like groceries and housing.
+
+These forces, said Shei, will likely mean people will delay preventive care that will make them sicker, sending them to federally qualified community health centers and hospital emergency rooms where care is more expensive. Ultimately, that could drive up insurance premiums for everyone.
+
+Meanwhile, more uninsured patients could mean an increase in uncompensated care, as the state already faces an expected deficit of nearly $300 million in the health safety net that hospitals rely on to recoup costs from uninsured and underinsured patients. Some institutions will take such a severe financial hit that Shei said they could close their doors for good.
+
+In a statement to the Telegram & Gazette, UMass Memorial Health noted it’s a safety net provider that cares for all patients, regardless of whether they have insurance. However, the health system noted that not extending the enhanced credits would have a “significant” impact on its finances and the care it provides.
+
+“Any action limiting the affordability or accessibility of health insurance will have a significant effect on UMMH and the patients we serve,” said the statement. “Without the federal insurance subsidies provided under the Affordable Care Act, individuals may be unable to afford health coverage, resulting in more instances of uncompensated care in our emergency departments.”
+
+“Severe” is the word Stephen Kerrigan, president and chief executive officer at Edward M. Kennedy Community Health Center, used to describe the landscape.
+
+Roughly half (45%) of the health center’s patients are on Medicaid and 30% are uninsured. Kerrigan explained in a prepared statement to the T&G that not extending the credits will hurt those vulnerable patients. It will also present challenges for the health care system as a whole, said Kerrigan, that could necessitate cuts to medical services and staff.
+
+“This will mean taking on more uninsured patients while receiving fewer resources to do so. While this is our mission, it is not sustainable,” said Kerrigan.
+
+According to published reports, some Republicans claim the subsidies aren’t needed beyond this year because the COVID-19 pandemic is over and retaining them would swell the federal deficit by billions of dollars. The Congressional Budget Office reported last month that an extension would add $350 billion to the deficit by 2035 while increasing the number of people with health insurance by 3.8 million.
+
+Shei believes there’s room for negotiation to lower health care costs, but not on the backs of vulnerable residents who depend on the enhanced credits to afford insurance.
+
+A better way to go, she said, is finding ways to boost investments in preventive and primary care; and also, in areas outside of direct care like education, housing and job creation, so-called social determinants to health, to keep costs down in the long run.
+
+“I don’t think pulling back on subsidies will solve that much of the bigger, more complicated problem,” said Shei.
+
+Audrey Morse Gasteier, executive director at the Massachusetts Health Connector, explained that any Massachusetts resident can buy insurance on the state's marketplace. However, one must fall in a low-income category to qualify for subsidies.
+
+Enrollees tend to be self-employed or their employer doesn’t offer health insurance. Their earnings also are too high to qualify for Medicaid and Medicare. If an employer does offer insurance that's deemed affordable, then qualifying for one of the Connector’s subsidized insurance plans is highly unlikely.
+
+Those expected to suffer the most if the enhanced credits aren’t extended could be those who make between 400% and 500% of the federal poverty level and lose out on both the enhanced credits and coverage under the state's ConnectorCare plans. ConnectorCare is a Massachusetts program that kicks in extra funds to make health insurance more affordable; it's currently capped at 500% of the federal poverty level, but without an extension of enhanced federal subsidies, the cap would be 400%.
+
+Families who fall into this category would see their premiums skyrocket. The state's Health Connector provided an example of a Worcester couple in their 50s making $85,000 a year and paying $528 monthly for health insurance. If the two standards described above occur, then the couple will see their monthly premium jump by a whopping 220% to $1,687.
+
+Meanwhile, current enrollees in ConnectorCare with earnings of 100% to 400% of the federal poverty level will see their premiums increase an average of $42 monthly if the enhanced premium tax credits end this year, according to the Health Connector.
+
+A health care “death spiral” is how Paul Hattis, a health policy expert at the Lown Institute, a Needham-based health care think tank, sees the future if the credits disappear after this year.
+
+As premiums rise, Hattis said, more people will exit the marketplace, especially younger residents who bank on staying healthy. What would be left in the pool are older, sicker residents who can’t afford to go without insurance. A smaller pool means their premiums will get more expensive.
+
+“Material setback” is how Gasteier laid out the landscape. “To rescind $425 million per year to low- and middle-income residents, that will some leave people with hard decisions on how to pay for housing, groceries and utilities.”
+
+Shei believes there are always opportunities for lawmakers to compromise on health care policies including insurance subsidies in the Affordable Care Act. However, she said lawmakers must focus on equity to protect those disproportionately impacted in a health care system that often doesn’t meet their needs.
+
+“That should be our North Star, our priority,” she said.
+
+Contact Henry Schwan at henry.schwan@telegram.com . Follow him on X: @henrytelegram

@@ -1,0 +1,55 @@
+Title: Grocery inflation crept upward in September. Here's how much prices leapt
+BylineMatch: jsonld:author:, The Providence Journal
+Date (ISO): 2025-10-29T09:10:45.748757+00:00
+Date (raw): 2025-10-29T09:10:45.748757927Z
+Source URL: https://www.providencejournal.com/story/business/2025/10/29/grocery-and-gas-prices-increased-in-september-what-else-crept-up-inflation-bureau-labor-statistics/86942354007/
+
+Have you looked at your grocery or electricity bills lately? You might have noticed they were a bit higher last month.
+
+Inflation increased 0.3% in September, affecting prices on everything from airline tickets to medical care, according to the U.S. Bureau of Labor Statistics . That's a slight slowdown compared to August's 0.4% increase.
+
+Over the past 12 months, inflation has increased 3%, meaning many everyday expenses are higher than they were a year ago.
+
+Here's what you might be paying more for.
+
+Grocery prices increased 0.3% throughout September, according to the bureau.
+
+Prices for meat, poultry, fish, and eggs – considered food staples in millions of American households – rose 0.3%, a smaller bump than August's 1% inflation surge.
+
+Cereals and bakery products, as well as non-alcoholic beverages, increased in price by about 0.7% in September.
+
+However, dairy product prices declined 0.5% last month, and produce prices stayed about the same, the U.S. Bureau of Labor Statistics said.
+
+Whether you're into ordering takeout or dining in, eating out got slightly pricier in September.
+
+Restaurant food prices rose 0.1% overall. Within that category, limited-service meals (from fast food and fast-casual chains) crept up 0.2%, while full-service restaurant prices remained the same.
+
+Gasoline prices increased 4.1% in September, after seasonal adjustment, according to the U.S. Bureau of Labor Statistics.
+
+But without adjusting for seasonal patterns, gasoline prices rose 1.1% in September.
+
+Electricity prices actually decreased by 0.5% in September, according to the bureau.
+
+Prices for natural gas – the kind used for home heating – fell 1.2%, the bureau reported.
+
+Housing costs, for both owners and renters, increased in September, according to the U.S. Bureau of Labor Statistics.
+
+Rent jumped up by 0.2%, while the estimated rent homeowners would pay for their own homes increased 0.1%.
+
+Lodging prices, for accommodations like hotels, motels, vacation rentals, and campgrounds, rose 1.3% in September, the bureau noted.
+
+Booking flights? Airline fares increased 2.7% in September, according to the U.S. Bureau of Labor Statistics.
+
+Car insurance costs declined 0.4% in September, after they stayed roughly the same in August, the bureau said.
+
+Prices for used cars and trucks decreased 0.4% over the month, while new vehicles increased in price by 0.2%.
+
+Medical care costs increased 0.2% in September, according to the U.S. Bureau of Labor Statistics.
+
+The costs for hospital services and prescription drugs both increased by 0.3%.
+
+Dental service costs decreased in price by 0.6%, while physicians' service costs declined slightly, by 0.1%, the bureau said.
+
+Clothing prices went up by 0.7%, and household furnishings and operations rose 0.4%, the U.S. Bureau of Labor Statistics said.
+
+Personal care costs, like for haircuts and toiletries, went up 0.4% in September.

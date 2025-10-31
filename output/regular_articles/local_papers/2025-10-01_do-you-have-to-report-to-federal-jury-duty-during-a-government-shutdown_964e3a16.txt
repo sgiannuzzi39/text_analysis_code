@@ -1,0 +1,21 @@
+Title: Do you have to report to federal jury duty during a government shutdown?
+BylineMatch: jsonld:author:, The Providence Journal
+Date (ISO): 2025-10-01T16:04:00+00:00
+Date (raw): 2025-10-01T16:04:00Z
+Source URL: https://www.providencejournal.com/story/news/politics/2025/10/01/federal-jury-duty-during-government-shutdown-2025/86454299007/
+
+A government shutdown won’t get you out of federal jury duty – at least not yet.
+
+The federal government shut down at midnight on Oct. 1 after Republicans and Democrats were unable to reach an agreement on funding. It’s unclear how long the shutdown will last.
+
+During a government shutdown, "essential" government services such as Medicare and air traffic control continue working, but "non-essential" functions like national parks close or cut staffing.
+
+The Judiciary will still operate, at least for now. Here’s what to know.
+
+According to a statement from the United States Courts put out on Oct.1, the Judiciary is still open and will continue paid operations through at least Oct. 3. This is because they can use court fee balances and other funds not dependent on new government funding.
+
+They said that most proceedings and deadlines will occur as scheduled, but some hearing and filing dates could be rescheduled if an attorney is not working because of the shutdown. The electronic document filing system will also remain in operation.
+
+However, the court’s operations may change if the shutdown continues.
+
+“The Judiciary is assessing available fees and balances to determine if paid operations can be sustained through Friday, Oct. 17,” said the statement. “If the shutdown continues after Judiciary funds are exhausted, the courts will then operate under the terms of the Anti-Deficiency Act, which allows work to continue during a lapse in appropriations if it is necessary to support the exercise of Article III judicial powers. Under this scenario, each court and federal defender’s office would determine the staffing resources necessary to support such work.”

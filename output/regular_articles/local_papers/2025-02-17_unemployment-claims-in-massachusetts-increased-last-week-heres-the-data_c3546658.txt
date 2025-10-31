@@ -1,0 +1,15 @@
+Title: Unemployment claims in Massachusetts increased last week: Here's the data
+BylineMatch: jsonld:author:Staff reports, The Patriot Ledger
+Date (ISO): 2025-02-17T16:12:10.703968+00:00
+Date (raw): 2025-02-17T16:12:10.703968854Z
+Source URL: https://www.patriotledger.com/story/news/state/2025/02/17/unemployment-numbers-massachusetts-jobless-claims/78546207007/
+
+Initial filings for unemployment benefits in Massachusetts rose last week compared with the week prior, the U.S. Department of Labor said Thursday.
+
+New jobless claims, a proxy for layoffs, increased to 5,989 in the week ending Feb. 8, up from 5,747 the week before, the Labor Department said.
+
+U.S. unemployment claims dropped to 213,000 last week, down 7,000 claims from 220,000 the week prior on a seasonally adjusted basis.
+
+District of Columbia saw the largest percentage increase in weekly claims, with claims jumping by 35.9%. Virgin Islands, meanwhile, saw the largest percentage drop in new claims, with claims dropping by 54.8%.
+
+The USA TODAY Network is publishing localized versions of this story on its news sites across the country, generated with data from the U.S. Department of Labor's weekly unemployment insurance claims report .

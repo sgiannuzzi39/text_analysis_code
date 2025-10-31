@@ -1,0 +1,47 @@
+Title: Revolution Wind wins preliminary injunction to resume work. What we know.
+BylineMatch: jsonld:author:, The Providence Journal
+Date (ISO): 2025-09-22T17:43:52+00:00
+Date (raw): 2025-09-22T17:43:52Z
+Source URL: https://www.providencejournal.com/story/news/politics/2025/09/22/revolution-wind-can-restart-work-after-winning-injunction-in-court/86295875007/
+
+PROVIDENCE – Construction of Revolution Wind will be allowed to resume, for now, after a federal judge granted a request from the developers of the $5-billion-plus offshore wind farm to lift a stop-work order issued by the Trump administration a month ago.
+
+In granting the motion for a preliminary injunction on Monday, Sept. 22, Judge Royce C. Lamberth of federal district court in the District of Columbia called the federal government’s order to halt construction of the 65-turbine wind farm being built about 15 miles south of Rhode Island “the height of arbitrary and capricious.”
+
+“There is no question in mind of irrevocable harm to the plaintiff,” said Lamberth in his ruling from the bench after a hearing on the motion for the injunction.
+
+Ørsted, the Danish offshore wind developer, and its partner on the project, Skyborn Renewables, said that offshore construction will resume “as soon as possible, with safety as the top priority.”
+
+“Revolution Wind will continue to seek to work collaboratively with the US Administration and other stakeholders toward a prompt resolution,” the companies said in a joint statement on the ongoing court case.
+
+In their motion for an injunction, the developers said that they were spending $2 million a day during the work stoppage , which came at the height of the offshore construction season, with 80% of the wind farm already complete.
+
+They argued that action from the court was urgently needed because the project is on a tight schedule to meet contractual obligations to start delivering power to the New England power grid by early 2027.
+
+If it were to miss milestones mandated by its power purchase agreements, utilities in Rhode Island and Connecticut would be able to unilaterally cancel the contracts , according to court filings. Lamberth referred to the deadlines in making his decision.
+
+“Revolution Wind has demonstrated likelihood of success on the merits of its underlying claims, it is likely to suffer irreparable harm in the absence of an injunction, the balance of the equities is in its favor, and maintaining the status quo by granting the injunction is in the public interest,” he said in his written order.
+
+The Department of the Interior ordered a halt to all offshore construction on Aug. 22, citing at the time unspecified national security concerns. In court filings, the federal government elaborated on the reasons for the order, saying that the developers had failed to submit certain documents to the Department of Defense that were promised under its permit from the Interior Department.
+
+But the developers said the government officials made no mention of the documents in meetings leading up to the issuance of the stop-work order.
+
+"As a result of the Court’s decision today, Revolution Wind will be able to resume construction as BOEM continues its investigation into possible impacts by the project to national security and prevention of other uses on the Outer Continental Shelf," the Interior Department said in response to the court's decision. "The Department of the Interior remains committed to ensuring that prior decisions are legally and factually sound."
+
+Rhode Island Gov. Dan McKee and Connecticut Gov. Ned Lamont have both excoriated the Trump administration for the decision to stop work on the 704-megawatt project that would power as many as 350,000 homes in the two states.
+
+They’ve said the government order is putting jobs at risk, damaging the local economies and threatening to raise electric costs in a region that already has some of the highest energy prices in the nation. The operator of the regional electric grid also raised concerns that the government order threatened affordability and reliability.
+
+McKee made the case to resume work on the project in phone calls and text messages to Interior Secretary Doug Burgum, and had asked for a meeting with President Trump, to no avail.
+
+On Sept. 4, the same day Revolution Wind filed its case against the administration’s order, Connecticut and Rhode Island filed their own lawsuit in federal district court in Rhode Island.
+
+Rhode Island Attorney General Peter F. Neronha said Lamberth’s decision bolsters the states’ case, which is also seeking to overturn the government’s order.
+
+“Today’s legal victory in Washington, D.C. reaffirms what we know to be true: this President cannot cancel clean energy projects just because he believes doing so is politically expedient for him,” Neronha said.
+
+Trump has frequently denigrated wind turbines as eyesores and has embraced fossil fuel development as the solution to America’s growing energy needs.
+
+Environmental advocates and offshore wind industry groups applauded the court order.
+
+“The court’s decision restores momentum toward bringing clean, local power to New England, strengthening our energy security, and supporting thousands of jobs across the region,” said Kate Sinding Daly, of the Conservation Law Foundation. “We applaud the court for upholding the rule of law and rejecting a reckless attempt to sabotage clean energy progress that will slash bills and toxic pollution.”
