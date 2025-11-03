@@ -313,6 +313,9 @@ const PERP_PERDOC_CSV = 'perplexity_ttr_perdoc.csv';
 const SENT_DIST_CSV = 'sentence_length_distribution.csv';
 const SENT_STATS_CSV = 'sentence_length_stats.csv';
 
+const PERDOC_TOKENS_CSV = 'perdoc_tokens.csv'; // NEW: optional file with token sequences per document
+const DEFAULT_MATTR_WINDOW = 50; 
+
 /* === Color settings (pulled from CSS variables so change once in :root above) === */
 const _comp = getComputedStyle(document.documentElement);
 const COLOR_AI = (_comp.getPropertyValue('--ai-color') || '#0081cf').trim();
@@ -321,21 +324,47 @@ const COLOR_REG = (_comp.getPropertyValue('--reg-color') || '#b39cd0').trim();
 /* ---------- Corpora overview (split into two cards) ---------- */
 function shortListPubs(s){ if(!s) return []; return s.split(/\s*;\s*/).map(x=>x.trim()).filter(Boolean); }
 
+function computeMATTR(tokensArray, windowSize = 50) {
+  if (!Array.isArray(tokensArray) || tokensArray.length === 0) return NaN;
+  const N = tokensArray.length;
+  if (N === 0) return NaN;
+
+  // If doc shorter than window, compute TTR for whole doc
+  if (N <= windowSize) {
+    const unique = new Set(tokensArray).size;
+    return unique / N;
+  }
+
+  let sum = 0;
+  let count = 0;
+  for (let i = 0; i <= N - windowSize; i++) {
+    const window = tokensArray.slice(i, i + windowSize);
+    const unique = new Set(window).size;
+    sum += (unique / windowSize);
+    count += 1;
+  }
+  return count > 0 ? (sum / count) : NaN;
+}
+
 /**
  * buildCorpusCardHTML - returns markup for a single corpus card (AI or Regular)
  */
-function buildCorpusCardHTML(name, row) {
+function buildCorpusCardHTML(name, row, avgMattr, sourceInfo = '') {
   if (!row) {
     return `<div class="corpus-title">${name} corpus</div><div style="color:#666">No data</div>`;
   }
   const n_files = fmt(row.n_files || row.num_files || row.N || '');
   const tokens = fmt(row.total_tokens || row.total_tokens || '');
   const vocab = fmt(row.vocab_size || row.vocab || '');
-  const avg_ttr = Number(row.avg_ttr || NaN);
-  const avg_perp = Number(row.avg_perplexity || NaN);
+  const avgPerp = Number(row.avg_perplexity || NaN);
+
   const pubs = shortListPubs(row.publications_list || row.publications || '');
   const shortPubs = pubs.slice(0, 4);
   const fullRaw = (row.publications_list || row.publications || '').replace(/"/g, '&quot;');
+
+  const mattrStr = (Number.isFinite(avgMattr) ? ( (avgMattr * 100).toFixed(2) + '%' ) : '-');
+
+  const sourceLine = sourceInfo ? `<div style="margin-top:8px;color:#666;font-size:12px">${sourceInfo}</div>` : '';
 
   return `
     <div class="corpus-title">${name} corpus</div>
@@ -344,8 +373,8 @@ function buildCorpusCardHTML(name, row) {
       <div class="meta-item">Tokens: ${tokens}</div>
       <div class="meta-item">Vocab: ${vocab}</div>
     </div>
-    <div class="stat-row"><div class="stat-label">Avg TTR</div><div class="stat-value">${isNaN(avg_ttr)?'-':avg_ttr.toFixed(4)}</div></div>
-    <div class="stat-row"><div class="stat-label">Avg perplexity</div><div class="stat-value">${isNaN(avg_perp)?'-':avg_perp.toFixed(2)}</div></div>
+    <div class="stat-row"><div class="stat-label">Avg MATTR</div><div class="stat-value">${mattrStr}</div></div>
+    <div class="stat-row"><div class="stat-label">Avg perplexity</div><div class="stat-value">${isNaN(avgPerp)?'-':avgPerp.toFixed(2)}</div></div>
     <div class="stat-row"><div class="stat-label">Contributing publications</div><div class="stat-value">${fmt(pubs.length)}</div></div>
 
     <div class="pub-badges" id="pubs-${name}" data-total="${pubs.length}">
@@ -354,13 +383,37 @@ function buildCorpusCardHTML(name, row) {
     </div>
 
     ${ pubs.length > 4 ? `<div style="margin-top:8px"><button class="pub-toggle" data-corpus="${name}" data-all="${fullRaw}" aria-expanded="false">Show all (${pubs.length})</button></div>` : '' }
+    ${ sourceLine }
   `;
+}
+
+/**
+ * parseTokensField - parses a tokens cell that may be a JSON-array string or a space-separated string.
+ * Returns an array of tokens (strings). Trims and filters empties.
+ */
+function parseTokensField(cell) {
+  if (cell === null || cell === undefined) return [];
+  // If already an array
+  if (Array.isArray(cell)) return cell.map(String).map(s => s.trim()).filter(Boolean);
+
+  const s = String(cell).trim();
+  if (!s) return [];
+
+  // Try JSON parse first (handles quoted arrays)
+  try {
+    const j = JSON.parse(s);
+    if (Array.isArray(j)) return j.map(String).map(x => x.trim()).filter(Boolean);
+  } catch (e) { /* not JSON */ }
+
+  // Otherwise treat as whitespace-separated tokens (common)
+  // split on whitespace (preserves punctuation tokens if they are separated)
+  return s.split(/\s+/).map(x => String(x).trim()).filter(Boolean);
 }
 
 /**
  * renderCorporaOverviewFromCSV - populates the two cards (AI and Regular)
  */
-function renderCorporaOverviewFromCSV(csvText){
+async function renderCorporaOverviewFromCSV(csvText) {
   const aiMount = document.getElementById('ai_corpus_card');
   const regMount = document.getElementById('reg_corpus_card');
 
@@ -370,26 +423,165 @@ function renderCorporaOverviewFromCSV(csvText){
     return;
   }
   const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
-  if (!parsed || !parsed.data || parsed.data.length === 0){
+  if (!parsed || !parsed.data || parsed.data.length === 0) {
     aiMount.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
     regMount.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
     return;
   }
 
-  // Map rows by corpus name
+  // Map summary rows by corpus name (as provided)
   const rows = {};
   parsed.data.forEach(r => {
     const name = (r.corpus || r.Corpus || '').trim();
     if (name) rows[name] = r;
   });
 
-  // Build and inject HTML for each card
-  aiMount.innerHTML = buildCorpusCardHTML('AI', rows['AI']);
-  regMount.innerHTML = buildCorpusCardHTML('Regular', rows['Regular']);
+  // Candidate per-doc CSV filenames to try (in this order)
+  const candidateFiles = [
+    'perdoc_tokens.csv',            // your requested name
+    'perdoc_tokens_perdoc.csv',
+    'perdoc_tokens_perdoc_tokens.csv',
+    PERP_PERDOC_CSV,                // fallback to perplexity_ttr_perdoc.csv (in case tokens column exists)
+    'perdoc.csv',
+    'perdoc_tokens.csv'             // duplicate harmless
+  ];
 
-  // Attach toggles (same behavior as before)
+  let usedSource = null;
+  let perdocRows = null;
+
+  // Helper to detect token column name in parsed CSV header row
+  function detectTokenColumn(row) {
+    const keys = Object.keys(row || {});
+    // common names in order of preference
+    const candidates = ['tokens', 'tokens_text', 'text', 'token_sequence', 'tokenized', 'tokens_joined'];
+    for (const c of candidates) if (keys.includes(c)) return c;
+    // fallback: find the first column that looks like a long string (heuristic)
+    for (const k of keys) {
+      const v = String(row[k] || '').slice(0,200);
+      if (v.split(/\s+/).length > 5) return k;
+    }
+    return null;
+  }
+
+  // Try each candidate until we find one with a usable token column
+  for (const fname of candidateFiles) {
+    if (!fname) continue;
+    try {
+      const txt = await fetchText(fname);
+      if (!txt) { console.info(`MATTR: ${fname} not present (fetch returned null).`); continue; }
+      const p = Papa.parse(txt, { header:true, skipEmptyLines:true });
+      if (!p || !p.data || !p.data.length) { console.info(`MATTR: ${fname} parsed but empty.`); continue; }
+
+      const tokenCol = detectTokenColumn(p.data[0]);
+      if (!tokenCol) {
+        console.info(`MATTR: ${fname} found but no token-like column detected.`);
+        continue;
+      }
+
+      // Good file!
+      usedSource = { fname, tokenCol, parsed: p };
+      perdocRows = p.data;
+      console.info(`MATTR: using ${fname} (token column="${tokenCol}"). ${p.data.length} rows.`);
+      break;
+    } catch (err) {
+      console.warn(`MATTR: error trying ${fname}:`, err);
+      continue;
+    }
+  }
+
+  // Default MATTR values
+  let aiAvgMattr = NaN;
+  let regAvgMattr = NaN;
+  let sourceInfo = '';
+
+  if (usedSource && perdocRows) {
+    sourceInfo = `Computed MATTR from ${usedSource.fname} (column: ${usedSource.tokenCol})`;
+
+    // Build doc objects with tokens array and corpus (robust mapping)
+    const docs = perdocRows.map(row => {
+      const tokStr = String(row[usedSource.tokenCol] || '').trim();
+      const toks = tokStr ? tokStr.split(/\s+/).filter(Boolean).map(t => String(t).toLowerCase()) : [];
+      const rawCorpus = String(row.corpus || row.corp || row.group || row.source || row.label || '').trim();
+      // also check for a 'filename' field if present
+      const filename = (row.filename || row.file || Object.values(row)[0] || '').toString();
+      return { filename, corpusRaw: rawCorpus, tokens: toks, rawRow: row };
+    });
+
+    // Map raw corpus names to canonical 'AI' and 'Regular' (case-insensitive, substring match)
+    const groupMap = {
+      AI: [],
+      Regular: []
+    };
+    docs.forEach(d => {
+      const r = (d.corpusRaw || '').toString().toLowerCase();
+      if (!r) {
+        // if corpus is empty, try to infer from filename (common folder names)
+        const fn = (d.filename || '').toLowerCase();
+        if (fn.includes('ai')) { groupMap.AI.push(d); return; }
+        if (fn.includes('reg') || fn.includes('regular')) { groupMap.Regular.push(d); return; }
+        // otherwise leave unassigned
+        return;
+      }
+      if (r.includes('ai') || r.includes('assist') || r.includes('assisted')) groupMap.AI.push(d);
+      else if (r.includes('reg') || r.includes('regular') || r.includes('human')) groupMap.Regular.push(d);
+      else {
+        // fallback: put anything that contains 'ai' in AI, 'reg' in Regular else leave
+        if (r.includes('ai')) groupMap.AI.push(d);
+        else if (r.includes('reg')) groupMap.Regular.push(d);
+      }
+    });
+
+    // If one group ended empty but the other has docs and some remaining unassigned docs exist,
+    // attempt to assign unassigned docs by filename heuristic
+    const unassigned = docs.filter(d => !groupMap.AI.includes(d) && !groupMap.Regular.includes(d));
+    if (unassigned.length && (groupMap.AI.length === 0 || groupMap.Regular.length === 0)) {
+      unassigned.forEach(d => {
+        const fn = (d.filename || '').toLowerCase();
+        if (fn.includes('ai')) groupMap.AI.push(d);
+        else if (fn.includes('reg') || fn.includes('regular')) groupMap.Regular.push(d);
+      });
+    }
+
+    // MATTR computation helper (same window default 50)
+    function computeMATTR_local(tokensArray, windowSize = 50) {
+      if (!Array.isArray(tokensArray) || tokensArray.length === 0) return NaN;
+      const N = tokensArray.length;
+      if (N <= windowSize) {
+        return (new Set(tokensArray).size) / N;
+      }
+      let sum = 0, cnt = 0;
+      for (let i = 0; i <= N - windowSize; i++) {
+        const w = tokensArray.slice(i, i + windowSize);
+        sum += (new Set(w).size / windowSize);
+        cnt++;
+      }
+      return cnt ? (sum / cnt) : NaN;
+    }
+
+    const avgFor = (docList) => {
+      if (!docList || docList.length === 0) return NaN;
+      const vals = docList.map(d => computeMATTR_local(d.tokens, 50)).filter(v => Number.isFinite(v));
+      if (!vals.length) return NaN;
+      return vals.reduce((s,v) => s+v, 0) / vals.length;
+    };
+
+    aiAvgMattr = avgFor(groupMap.AI);
+    regAvgMattr = avgFor(groupMap.Regular);
+
+    console.info(`MATTR results: AI docs=${groupMap.AI.length}, Regular docs=${groupMap.Regular.length}, AI MATTR=${aiAvgMattr}, Regular MATTR=${regAvgMattr}`);
+  } else {
+    // No usable per-doc file found
+    sourceInfo = 'per-doc token CSV not found; MATTR unavailable. Place perdoc_tokens.csv in the served folder.';
+    console.warn('MATTR: no usable per-doc CSV located. Tried candidates:', candidateFiles);
+  }
+
+  // Inject HTML with sourceInfo so user sees what happened
+  aiMount.innerHTML = buildCorpusCardHTML('AI', rows['AI'], aiAvgMattr, sourceInfo);
+  regMount.innerHTML = buildCorpusCardHTML('Regular', rows['Regular'], regAvgMattr, sourceInfo);
+
+  // Attach toggles as before
   document.querySelectorAll('.pub-toggle').forEach(btn => {
-    btn.removeEventListener('click', btn.__pubToggleHandler); // remove previous if any
+    try { btn.removeEventListener('click', btn.__pubToggleHandler); } catch(e){}
     const handler = () => {
       const corpus = btn.getAttribute('data-corpus');
       const raw = btn.getAttribute('data-all') || '';
@@ -399,24 +591,19 @@ function renderCorporaOverviewFromCSV(csvText){
       const total = parts.length;
       const isExpanded = node.classList.toggle('expanded');
       btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-
       if (isExpanded) {
         node.innerHTML = parts.map(p => `<span class="pub-badge">${p}</span>`).join('');
         btn.textContent = 'Show fewer';
-        btn.setAttribute('data-shown','all');
       } else {
         node.innerHTML = parts.slice(0, 4).map(p => `<span class="pub-badge">${p}</span>`).join('');
         btn.textContent = `Show all (${total})`;
-        btn.setAttribute('data-shown','partial');
         node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     };
     btn.addEventListener('click', handler);
-    // store handler reference so we can remove it next time if needed
     btn.__pubToggleHandler = handler;
   });
 }
-
 
 /* ---------- Word-cloud & top bars (simple) ---------- */
 function parseTwoCol(csvText){
@@ -489,6 +676,63 @@ function renderWordCloud(elementId, wcArray, title) {
   });
   el.appendChild(cloudContainer);
 }
+
+function computeMATTRForTokens(tokensArray, W = DEFAULT_MATTR_WINDOW) {
+  const N = tokensArray.length;
+  if (N === 0) return NaN;
+  if (N <= W) {
+    const types = new Set(tokensArray.map(t => t.toLowerCase()));
+    return types.size / N;
+  }
+  let sum = 0;
+  let windows = 0;
+  // sliding windows: from 0..N-W inclusive
+  for (let i = 0; i <= N - W; i++) {
+    const window = tokensArray.slice(i, i + W);
+    const types = new Set(window.map(t => t.toLowerCase()));
+    sum += (types.size / W);
+    windows++;
+  }
+  if (windows === 0) return NaN;
+  return sum / windows;
+}
+
+function computeMATTRsFromPerdocTokensCSV(csvText, windowSize = DEFAULT_MATTR_WINDOW) {
+  if (!csvText) return {};
+  const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+  if (!parsed || !parsed.data || parsed.data.length === 0) {
+    // try fallback to headerless parse
+    const parsed2 = Papa.parse(csvText, { header: false, skipEmptyLines: true });
+    const out2 = {};
+    for (const r of parsed2.data) {
+      if (!r || r.length < 2) continue;
+      const filename = String(r[0]).trim();
+      const tokensCell = r[1];
+      const toks = parseTokensField(tokensCell);
+      out2[filename] = { mattr: computeMATTRForTokens(toks, windowSize), tokens_count: toks.length };
+    }
+    return out2;
+  }
+  const out = {};
+  // find best candidate header names for filename and tokens
+  const headerKeys = Object.keys(parsed.data[0] || {});
+  // possible names
+  const filenameKeys = ['filename', 'file', 'doc', 'docname', headerKeys[0]];
+  const tokensKeys = ['tokens', 'token_seq', 'token_list', 'tokenized', headerKeys[1]];
+  // choose the first that exists
+  const filenameKey = filenameKeys.find(k => k && (k in parsed.data[0])) || headerKeys[0];
+  const tokensKey = tokensKeys.find(k => k && (k in parsed.data[0])) || headerKeys[1];
+
+  for (const r of parsed.data) {
+    const filename = String(r[filenameKey] ?? r[Object.keys(r)[0]] ?? '').trim();
+    if (!filename) continue;
+    const tokensCell = r[tokensKey] ?? r[Object.keys(r)[1]] ?? '';
+    const toks = parseTokensField(tokensCell);
+    out[filename] = { mattr: computeMATTRForTokens(toks, windowSize), tokens_count: toks.length };
+  }
+  return out;
+}
+
 /* REPLACE existing renderTopBar and the two calls that invoke it with this version */
 
 /**
@@ -790,11 +1034,155 @@ function renderSentenceStats(csvText){
 /* ---------- Perplexity & TTR (simplified visuals) ---------- */
 function safeNumberArray(arr){ return (arr||[]).map(x=>Number(x)).filter(x=>isFinite(x)); }
 
+async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText) {
+  // perdocCsvText: original perdoc CSV (may contain doc-level ttr if no token sequences)
+  // perdocTokensCsvText: optional token sequence CSV (preferred)
+  // returns nothing; renders 'perp_dist' and 'ttr_dist' (now MATTR dist) plots
+
+  // parse per-document stats CSV (keep for perplexity + fallback)
+  const parsedDocs = perdocCsvText ? Papa.parse(perdocCsvText, { header:true, skipEmptyLines:true }) : null;
+  const docs = (parsedDocs && parsedDocs.data) ? parsedDocs.data.map(r => ({
+    filename: r.filename || r.file || r.doc || Object.values(r)[0],
+    corpus: r.corpus,
+    doc_tokens: Number(r.doc_tokens||r.tokens||0),
+    doc_types: Number(r.doc_types||0),
+    ttr: Number(r.ttr||NaN),
+    perplexity: Number(r.perplexity||NaN)
+  })).filter(d => d && d.corpus) : [];
+
+  const aiDocs = docs.filter(d => d.corpus === 'AI');
+  const regDocs = docs.filter(d => d.corpus === 'Regular');
+
+  // Perplexity rendering unchanged:
+  const perpsAI = safeNumberArray(aiDocs.map(d => d.perplexity)).filter(x=>x>0);
+  const perpsReg = safeNumberArray(regDocs.map(d => d.perplexity)).filter(x=>x>0);
+  const logAI = perpsAI.map(v => Math.log10(v));
+  const logReg = perpsReg.map(v => Math.log10(v));
+  if (logAI.length || logReg.length) {
+    const nbins = 30;
+    const tAI = {
+      x: logAI,
+      histnorm: 'probability',
+      name: `AI (n=${logAI.length})`,
+      type: 'histogram',
+      nbinsx: nbins,
+      marker: { color: COLOR_AI },
+      opacity: 0.85,
+      hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+    };
+    const tReg = {
+      x: logReg,
+      histnorm: 'probability',
+      name: `Regular (n=${logReg.length})`,
+      type: 'histogram',
+      nbinsx: nbins,
+      marker: { color: COLOR_REG },
+      opacity: 0.65,
+      hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+    };
+    const layout = { title: 'Per-document perplexity (log10 scale; bars = proportion)', xaxis:{title:'log10(perplexity)'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
+    Plotly.react('perp_dist', [tAI,tReg], layout, {displayModeBar:false, responsive:true});
+  } else {
+    document.getElementById('perp_dist').innerHTML = '<div style="padding:12px;color:#666">No valid perplexity values found.</div>';
+  }
+
+  // MATTR: prefer token sequences CSV; otherwise fall back to ttr column
+  let mattrAI = [], mattrReg = [];
+  if (perdocTokensCsvText) {
+    const mattrMap = computeMATTRsFromPerdocTokensCSV(perdocTokensCsvText, DEFAULT_MATTR_WINDOW);
+    // map filenames from docs to MATTR values; if a file not present in docs, still include it
+    const filenames = Object.keys(mattrMap);
+    // build arrays by corpus: try match to docs list, else rely on naming convention "AI"/"Regular" in filename or in a companion doc map
+    // Create a filename->corpus map from parsed docs if available
+    const fileToCorpus = {};
+    for (const d of docs) if (d.filename) fileToCorpus[String(d.filename)] = d.corpus;
+    // if docs array empty, infer corpus from filename prefix 'AI' or 'Regular' (not ideal)
+    for (const fn of filenames) {
+      const info = mattrMap[fn];
+      const corpus = fileToCorpus[fn] || (String(fn).toLowerCase().includes('ai') ? 'AI' : (String(fn).toLowerCase().includes('regular') ? 'Regular' : null));
+      if (!corpus) continue;
+      if (corpus === 'AI') mattrAI.push(Number(info.mattr));
+      else if (corpus === 'Regular') mattrReg.push(Number(info.mattr));
+    }
+    // also include docs present in the perdoc CSV that didn't appear in tokens CSV (ignore)
+    // If still empty, fallback below
+  }
+
+  // Fallback: if MATTR arrays are empty, use existing doc.ttr column (legacy)
+  if ((!mattrAI.length && aiDocs.length) || (!mattrReg.length && regDocs.length)) {
+    const ttrsAI = safeNumberArray(aiDocs.map(d => d.ttr));
+    const ttrsReg = safeNumberArray(regDocs.map(d => d.ttr));
+    if (!mattrAI.length) mattrAI = ttrsAI;
+    if (!mattrReg.length) mattrReg = ttrsReg;
+  }
+
+  // final safety: if still empty, show message
+  if ((!mattrAI.length) && (!mattrReg.length)) {
+    document.getElementById('ttr_dist').innerHTML = '<div style="padding:12px;color:#666">No MATTR / TTR values available (provide perdoc_tokens.csv or ttr column).</div>';
+    return;
+  }
+
+  // Render MATTR/TTR distribution (histogram of MATTR values; bins between 0..1)
+  const nbinsM = 30;
+  const traceAI = {
+    x: mattrAI,
+    histnorm: 'probability',
+    name: `AI (n=${mattrAI.length})`,
+    type: 'histogram',
+    nbinsx: nbinsM,
+    marker: { color: COLOR_AI },
+    opacity: 0.85,
+    hovertemplate: 'x = %{x:.3f}, y = %{y}<extra></extra>'
+  };
+  const traceReg = {
+    x: mattrReg,
+    histnorm: 'probability',
+    name: `Regular (n=${mattrReg.length})`,
+    type: 'histogram',
+    nbinsx: nbinsM,
+    marker: { color: COLOR_REG },
+    opacity: 0.65,
+    hovertemplate: 'x = %{x:.3f}, y = %{y}<extra></extra>'
+  };
+
+  const layoutM = {
+    title: `Per-document MATTR (window=${DEFAULT_MATTR_WINDOW}) — bars = proportion`,
+    xaxis: { title: 'MATTR (0–1)', range: [0, 1] },
+    yaxis: { title: 'Proportion' },
+    barmode: 'overlay',
+    margin: { l: 60, t: 44, b: 60 }
+  };
+
+  Plotly.react('ttr_dist', [traceAI, traceReg], layoutM, { displayModeBar: false, responsive: true });
+
+  // Update avg MATTR chart if avg_ttr_chart exists: set average MATTR in summary panel
+  const avgAI = mattrAI.length ? (mattrAI.reduce((a,b)=>a+b,0)/mattrAI.length) : NaN;
+  const avgReg = mattrReg.length ? (mattrReg.reduce((a,b)=>a+b,0)/mattrReg.length) : NaN;
+  // store for corpus-overview cards to read
+    window.avgMattrValues = { AI: avgAI, Regular: avgReg };
+
+  // render a small bar plot replacing avg_ttr_chart
+  Plotly.react('avg_ttr_chart', [{
+    x: ['AI','Regular'],
+    y: [isNaN(avgAI)?0:avgAI, isNaN(avgReg)?0:avgReg],
+    type: 'bar',
+    marker: { color: [COLOR_AI, COLOR_REG] },
+    text: [isNaN(avgAI)?'-':(avgAI.toFixed(4)), isNaN(avgReg)?'-':(avgReg.toFixed(4))],
+    textposition: 'auto'
+  }], { margin:{l:40,t:30,b:40}, yaxis:{title:'Avg MATTR'} }, {displayModeBar:false, responsive:true});
+}
+
 async function loadAndRenderPerplexityTTR_safe(){
   try {
-    const [summaryText, perdocText] = await Promise.all([ fetchText(PERP_SUMMARY_CSV), fetchText(PERP_PERDOC_CSV) ]);
+    const [summaryText, perdocText, perdocTokensText] = await Promise.all([
+      fetchText(PERP_SUMMARY_CSV),
+      fetchText(PERP_PERDOC_CSV),
+      fetchText(PERDOC_TOKENS_CSV) // optional; may be null
+    ]);
+
     renderCorporaOverviewFromCSV(summaryText);
 
+    // existing avg perplexity chart code (unchanged)
     if (summaryText) {
       const sParsed = Papa.parse(summaryText, { header:true, skipEmptyLines:true });
       if (sParsed && sParsed.data && sParsed.data.length){
@@ -804,9 +1192,6 @@ async function loadAndRenderPerplexityTTR_safe(){
         const reg = map['Regular'] || {};
         const avgPerpAI = Number(ai.avg_perplexity || ai.avgPerplexity || ai.avg_perp || NaN);
         const avgPerpReg = Number(reg.avg_perplexity || reg.avgPerplexity || reg.avg_perp || NaN);
-        const avgTtrAI = Number(ai.avg_ttr || ai.avgTTR || NaN);
-        const avgTtrReg = Number(reg.avg_ttr || reg.avgTTR || NaN);
-
         Plotly.react('avg_perplexity_chart', [{
           x: ['AI','Regular'],
           y: [isNaN(avgPerpAI)?0:avgPerpAI, isNaN(avgPerpReg)?0:avgPerpReg],
@@ -815,119 +1200,16 @@ async function loadAndRenderPerplexityTTR_safe(){
           text: [isNaN(avgPerpAI)?'-':(avgPerpAI.toFixed(2)), isNaN(avgPerpReg)?'-':(avgPerpReg.toFixed(2))],
           textposition: 'auto'
         }], { margin:{l:40,t:30,b:40}, yaxis:{title:'Avg perplexity'} }, {displayModeBar:false, responsive:true});
-
-        Plotly.react('avg_ttr_chart', [{
-          x: ['AI','Regular'],
-          y: [isNaN(avgTtrAI)?0:avgTtrAI, isNaN(avgTtrReg)?0:avgTtrReg],
-          type: 'bar',
-          marker: { color: [COLOR_AI, COLOR_REG] },
-          text: [isNaN(avgTtrAI)?'-':avgTtrAI.toFixed(4), isNaN(avgTtrReg)?'-':avgTtrReg.toFixed(4)],
-          textposition: 'auto'
-        }], { margin:{l:40,t:30,b:40}, yaxis:{title:'Avg TTR'} }, {displayModeBar:false, responsive:true});
-      } else {
-        document.getElementById('avg_perplexity_chart').innerHTML = '<div style="color:#666">Summary CSV parsed but empty.</div>';
-        document.getElementById('avg_ttr_chart').innerHTML = '<div style="color:#666">Summary CSV parsed but empty.</div>';
       }
-    } else {
-      document.getElementById('avg_perplexity_chart').innerHTML = '<div style="color:#666">perplexity_ttr_summary.csv not found.</div>';
-      document.getElementById('avg_ttr_chart').innerHTML = '<div style="color:#666">perplexity_ttr_summary.csv not found.</div>';
     }
 
-    if (!perdocText) {
-      document.getElementById('perp_dist').innerHTML = '<div style="color:#666">perplexity_ttr_perdoc.csv not found.</div>';
-      document.getElementById('ttr_dist').innerHTML = '<div style="color:#666">perplexity_ttr_perdoc.csv not found.</div>';
-      return;
-    }
+    // Render per-doc perplexities + MATTR (or fallback to ttr)
+    await renderPerdocPerplexityAndMATTR(perdocText, perdocTokensText);
 
-    const parsedDocs = Papa.parse(perdocText, { header:true, skipEmptyLines:true });
-    if (!parsedDocs || !parsedDocs.data || parsedDocs.data.length===0){
-      document.getElementById('perp_dist').innerHTML = '<div style="color:#666">perplexity_ttr_perdoc.csv parsed but no rows.</div>';
-      document.getElementById('ttr_dist').innerHTML = '<div style="color:#666">perplexity_ttr_perdoc.csv parsed but no rows.</div>';
-      return;
-    }
-
-    const docs = parsedDocs.data.map(r => ({
-      filename: r.filename,
-      corpus: r.corpus,
-      doc_tokens: Number(r.doc_tokens||0),
-      doc_types: Number(r.doc_types||0),
-      ttr: Number(r.ttr||NaN),
-      perplexity: Number(r.perplexity||NaN)
-    })).filter(d => d.corpus);
-
-    const aiDocs = docs.filter(d => d.corpus === 'AI');
-    const regDocs = docs.filter(d => d.corpus === 'Regular');
-
-    const perpsAI = safeNumberArray(aiDocs.map(d => d.perplexity)).filter(x=>x>0);
-    const perpsReg = safeNumberArray(regDocs.map(d => d.perplexity)).filter(x=>x>0);
-    const logAI = perpsAI.map(v => Math.log10(v));
-    const logReg = perpsReg.map(v => Math.log10(v));
-
-    if (logAI.length || logReg.length) {
-      const nbins = 30;
-      // Per-document perplexity (log10 values)
-const tAI = {
-  x: logAI,
-  histnorm: 'probability',
-  name: `AI (n=${logAI.length})`,
-  type: 'histogram',
-  nbinsx: nbins,
-  marker: { color: COLOR_AI },
-  opacity: 0.85,
-  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
-};
-const tReg = {
-  x: logReg,
-  histnorm: 'probability',
-  name: `Regular (n=${logReg.length})`,
-  type: 'histogram',
-  nbinsx: nbins,
-  marker: { color: COLOR_REG },
-  opacity: 0.65,
-  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
-};
- const layout = { title: 'Per-document perplexity (log10 scale; bars = proportion)', xaxis:{title:'log10(perplexity)'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
-      Plotly.react('perp_dist', [tAI,tReg], layout, {displayModeBar:false, responsive:true});
-    } else {
-      document.getElementById('perp_dist').innerHTML = '<div style="padding:12px;color:#666">No valid perplexity values found.</div>';
-    }
-
-    const ttrsAI = safeNumberArray(aiDocs.map(d=>d.ttr));
-    const ttrsReg = safeNumberArray(regDocs.map(d=>d.ttr));
-    if (ttrsAI.length || ttrsReg.length) {
-      const nbinsT = 30;
-// Per-document TTR
-const tAI = {
-  x: ttrsAI,
-  histnorm: 'probability',
-  name: `AI (n=${ttrsAI.length})`,
-  type: 'histogram',
-  nbinsx: nbinsT,
-  marker: { color: COLOR_AI },
-  opacity: 0.85,
-  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
-};
-const tReg = {
-  x: ttrsReg,
-  histnorm: 'probability',
-  name: `Regular (n=${ttrsReg.length})`,
-  type: 'histogram',
-  nbinsx: nbinsT,
-  marker: { color: COLOR_REG },
-  opacity: 0.65,
-  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
-};
-
-      const layoutT = { title: 'Per-document TTR (types/tokens; bars = proportion)', xaxis:{title:'TTR'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
-      Plotly.react('ttr_dist', [tAI,tReg], layoutT, {displayModeBar:false, responsive:true});
-    } else {
-      document.getElementById('ttr_dist').innerHTML = '<div style="padding:12px;color:#666">No valid TTR values found.</div>';
-    }
-
-  } catch(e) {
-    console.error('Error in loadAndRenderPerplexityTTR_safe:', e);
+  } catch (e) {
+    console.error('Error in loadAndRenderPerplexityTTR_safe (MATTR):', e);
     document.getElementById('perp_dist').innerHTML = '<div style="color:crimson">Error rendering perplexity plots — see console.</div>';
-    document.getElementById('ttr_dist').innerHTML = '<div style="color:crimson">Error rendering TTR plots — see console.</div>';
+    document.getElementById('ttr_dist').innerHTML = '<div style="color:crimson">Error rendering MATTR plots — see console.</div>';
   }
 }
 
