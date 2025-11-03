@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Corpora — Word Frequency, POS & Punctuation</title>
+<title>Text Analysis Paper</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 
 <!-- Plotly + PapaParse -->
@@ -20,6 +20,9 @@
     --card-bg: #fff;
     --bg: #f7f8fb;
     --panel-accent: rgba(0,129,207,0.06);
+    --card-gap: 24px;
+    --panel-padding: 18px;
+    --panel-margin: 20px;
   }
 
   /* Base page */
@@ -35,17 +38,17 @@
   }
 
   /* HERO / OFF-SECTION HEADER */
-  .hero {
-    background: #4e8397;
-    color: white;
-    border-radius: 12px;
-    padding: 22px;
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    box-shadow: 0 6px 30px rgba(11,37,64,0.08);
-    margin-bottom: 18px;
-  }
+.hero {
+  background: var(--ai-color);
+  color: white;
+  border-radius: 12px;
+  padding: 26px;          /* larger hero padding */
+  display: flex;
+  gap: 24px;              /* more space between title & quicklinks */
+  align-items: center;
+  box-shadow: 0 8px 36px rgba(11,37,64,0.08);
+  margin-bottom: 22px;    /* extra space before panels */
+}
   .hero .brand {
     display:flex;
     flex-direction:column;
@@ -85,14 +88,39 @@
 
   /* panels / layout */
   .section-title { font-weight:700; margin-bottom:8px; font-size:16px }
-  .panel { background:var(--card-bg); border-radius:12px; padding:14px; box-shadow:0 4px 18px rgba(9,23,40,0.04); margin-bottom:12px; border: 1px solid rgba(11,37,64,0.03); }
   .panel.full { grid-column: 1 / -1 }
-  .layout { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px }
+ .layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--card-gap);        /* controls horizontal + vertical gap between cards */
+  margin-top: 18px;
+}
+.panel {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: var(--panel-padding);      /* slightly larger inner padding */
+  box-shadow: 0 6px 24px rgba(9,23,40,0.035);
+  margin-bottom: var(--panel-margin); /* more vertical spacing between stacked panels */
+  border: 1px solid rgba(11,37,64,0.03);
+}
   footer { margin-top:18px; color:#666; font-size:13px }
 
   /* corpora overview card styles */
-  .corpus-wrapper { display:flex; gap:12px; align-items:stretch; flex-wrap:wrap }
-  .corpus-card { flex:1 1 320px; background:var(--card-bg); border-radius:10px; padding:14px; box-shadow:none; border:1px solid rgba(11,37,64,0.03); }
+.corpus-wrapper {
+  display:flex;
+  gap: calc(var(--card-gap) * 0.75); /* a touch smaller than global gap so badges don't look far apart */
+  align-items:stretch;
+  flex-wrap:wrap;
+}
+.corpus-card {
+  flex: 1 1 320px;
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 16px;                      /* slightly bigger inner padding than before */
+  box-shadow: none;
+  border: 1px solid rgba(11,37,64,0.03);
+  margin-bottom: 8px;                 /* small breathing between stacked cards on narrow screens */
+}
   .corpus-title { font-weight:700; font-size:15px; margin-bottom:6px; color:#0b2540; }
   .corpus-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; color:#444; font-size:13px; }
   .meta-item { background:#f3f6f9; padding:6px 8px; border-radius:6px; font-weight:600; color:#222; }
@@ -103,16 +131,16 @@
   /* prettier "show more" button and animated pub list */
 .pub-badges {
   display:flex;
-  gap:8px;
+  gap:10px;
   flex-wrap:wrap;
   align-items:flex-start;
-  max-height: 3.6em;            /* shows ~4 small badges by default (adjust if badges larger) */
+  max-height: 4.8em;            /* shows roughly 4 small badges by default */
   overflow: hidden;
   transition: max-height 360ms cubic-bezier(.2,.9,.2,1), opacity 250ms ease;
   will-change: max-height;
 }
 .pub-badges.expanded {
-  max-height: 400px;           /* large enough to reveal all items */
+  max-height: 480px;
 }
 
 .pub-toggle {
@@ -190,7 +218,7 @@
 
 <!-- CORPORA OVERVIEW -->
 <div id="corpora_overview_panel" class="panel">
-  <div class="section-title">Corpora overview</div>
+  <div class="section-title">Text overview</div>
   <div id="corpora_overview_container"><div style="color:#666">Loading overview…</div></div>
 </div>
 
@@ -224,18 +252,18 @@
 
 <div class="layout" style="margin-top:12px">
   <div class="panel">
-    <div class="section-title">Top 20 words — AI-Assisted</div>
+    <div class="section-title">Top 15 words — AI-Assisted</div>
     <div id="ai_top_bar" style="height:320px"></div>
   </div>
 
   <div class="panel">
-    <div class="section-title">Top 20 words — Regular Articles</div>
+    <div class="section-title">Top 15 words — Regular Articles</div>
     <div id="reg_top_bar" style="height:320px"></div>
   </div>
 
   <!-- Punctuation -->
   <div class="panel full">
-    <div class="section-title">Punctuation usage (per 1,000 tokens) — focus: emdash (—)</div>
+    <div class="section-title">Punctuation usage (per 1,000 tokens)</div>
     <div id="punct_plot" style="height:340px"></div>
     <div style="margin-top:8px;font-size:13px;color:#555">Shows punctuation occurrences normalized to per 1,000 tokens. Em dash is highlighted. Ellipses (dots / unicode ellipsis) are excluded.</div>
   </div>
@@ -490,11 +518,70 @@ function renderWordCloud(elementId, wcArray, title) {
 }
 function renderTopBar(id, items, title){
   const el = document.getElementById(id);
-  if (!items || items.length===0) { el.innerHTML = '<div style="padding:12px;color:#666">No data</div>'; return; }
-  const words = items.map(i=>i[0]).reverse(); const counts = items.map(i=>i[1]).reverse();
-  const trace = { x: counts, y: words, type:'bar', orientation:'h', marker:{color: COLOR_AI} };
-  const layout = { title, margin:{l:180,t:36,b:36} };
-  Plotly.newPlot(el, [trace], layout, {displayModeBar:false, responsive:true});
+  if (!el) return;
+  if (!items || items.length === 0) { 
+    el.innerHTML = '<div style="padding:12px;color:#666">No data</div>'; 
+    return; 
+  }
+
+  // Excluded tokens (case-insensitive)
+  const EXCLUDE = ['https','beth','mcdermott','www','com','byline','ai','date'];
+
+  // Filter out excluded/empty tokens, keeping numeric counts
+  const filtered = items
+    .filter(it => {
+      const tok = Array.isArray(it) ? it[0] : (it.token || it.word || Object.values(it)[0]);
+      if (!tok) return false;
+      const clean = String(tok).trim().toLowerCase();
+      return clean && !EXCLUDE.includes(clean);
+    })
+    .map(it => {
+      const tok = Array.isArray(it) ? it[0] : (it.token || it.word || Object.values(it)[0]);
+      const cnt = Array.isArray(it) ? it[1] : (it.count || it.value || Object.values(it)[1] || 0);
+      return [String(tok).trim(), Number(cnt) || 0];
+    });
+
+  // Keep top 15
+  const top = filtered.slice(0, 15);
+
+  if (top.length === 0) { 
+    el.innerHTML = '<div style="padding:12px;color:#666">No valid labels after filtering.</div>'; 
+    return; 
+  }
+
+  const words = top.map(i => i[0]);
+  const counts = top.map(i => i[1]);
+  const n = words.length;
+  const yPositions = Array.from({length:n}, (_,i) => n - 1 - i);
+  const leftMargin = Math.min(520, 90 + Math.round(Math.max(...words.map(w => w.length)) * 7));
+
+  const trace = {
+    x: counts.slice().reverse(),
+    y: yPositions,
+    type: 'bar',
+    orientation: 'h',
+    marker: { color: COLOR_AI },
+    hovertemplate: '%{text}<br>%{x}<extra></extra>',
+    text: words.slice().reverse()
+  };
+
+  const layout = {
+    title,
+    margin: { l: leftMargin, t: 36, b: 36, r: 24 },
+    yaxis: {
+      tickmode: 'array',
+      tickvals: yPositions,
+      ticktext: words.slice().reverse(),
+      autorange: false,
+      range: [ -0.5, n - 0.5 ],
+      automargin: true,
+      tickfont: { size: 13 }
+    },
+    xaxis: { title: 'Count', automargin: true },
+    bargap: 0.18
+  };
+
+  Plotly.react(el, [trace], layout, { displayModeBar: false, responsive: true });
 }
 
 /* ---------- Punctuation (exclude ellipses) ---------- */
@@ -719,9 +806,28 @@ async function loadAndRenderPerplexityTTR_safe(){
 
     if (logAI.length || logReg.length) {
       const nbins = 30;
-      const tAI = { x: logAI, histnorm: 'probability', name: `AI (n=${logAI.length})`, type:'histogram', nbinsx: nbins, marker:{color:COLOR_AI}, opacity:0.85 };
-      const tReg = { x: logReg, histnorm: 'probability', name: `Regular (n=${logReg.length})`, type:'histogram', nbinsx: nbins, marker:{color:COLOR_REG}, opacity:0.65 };
-      const layout = { title: 'Per-document perplexity (log10 scale; bars = proportion)', xaxis:{title:'log10(perplexity)'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
+      // Per-document perplexity (log10 values)
+const tAI = {
+  x: logAI,
+  histnorm: 'probability',
+  name: `AI (n=${logAI.length})`,
+  type: 'histogram',
+  nbinsx: nbins,
+  marker: { color: COLOR_AI },
+  opacity: 0.85,
+  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+};
+const tReg = {
+  x: logReg,
+  histnorm: 'probability',
+  name: `Regular (n=${logReg.length})`,
+  type: 'histogram',
+  nbinsx: nbins,
+  marker: { color: COLOR_REG },
+  opacity: 0.65,
+  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+};
+ const layout = { title: 'Per-document perplexity (log10 scale; bars = proportion)', xaxis:{title:'log10(perplexity)'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
       Plotly.react('perp_dist', [tAI,tReg], layout, {displayModeBar:false, responsive:true});
     } else {
       document.getElementById('perp_dist').innerHTML = '<div style="padding:12px;color:#666">No valid perplexity values found.</div>';
@@ -731,8 +837,28 @@ async function loadAndRenderPerplexityTTR_safe(){
     const ttrsReg = safeNumberArray(regDocs.map(d=>d.ttr));
     if (ttrsAI.length || ttrsReg.length) {
       const nbinsT = 30;
-      const tAI = { x: ttrsAI, histnorm: 'probability', name: `AI (n=${ttrsAI.length})`, type:'histogram', nbinsx: nbinsT, marker:{color:COLOR_AI}, opacity:0.85 };
-      const tReg = { x: ttrsReg, histnorm: 'probability', name: `Regular (n=${ttrsReg.length})`, type:'histogram', nbinsx: nbinsT, marker:{color:COLOR_REG}, opacity:0.65 };
+// Per-document TTR
+const tAI = {
+  x: ttrsAI,
+  histnorm: 'probability',
+  name: `AI (n=${ttrsAI.length})`,
+  type: 'histogram',
+  nbinsx: nbinsT,
+  marker: { color: COLOR_AI },
+  opacity: 0.85,
+  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+};
+const tReg = {
+  x: ttrsReg,
+  histnorm: 'probability',
+  name: `Regular (n=${ttrsReg.length})`,
+  type: 'histogram',
+  nbinsx: nbinsT,
+  marker: { color: COLOR_REG },
+  opacity: 0.65,
+  hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+};
+
       const layoutT = { title: 'Per-document TTR (types/tokens; bars = proportion)', xaxis:{title:'TTR'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
       Plotly.react('ttr_dist', [tAI,tReg], layoutT, {displayModeBar:false, responsive:true});
     } else {
@@ -778,8 +904,8 @@ async function loadAndRender(){
   }
 
   if (aiCounter && regCounter) {
-    renderTopBar('ai_top_bar', topNFromCounter(aiCounter, 20), 'Top 20 — AI-Assisted');
-    renderTopBar('reg_top_bar', topNFromCounter(regCounter, 20), 'Top 20 — Regular');
+    renderTopBar('ai_top_bar', topNFromCounter(aiCounter, 20), 'Top 15 — AI-Assisted');
+    renderTopBar('reg_top_bar', topNFromCounter(regCounter, 20), 'Top 15 — Regular');
   }
 
   if (posText) {
