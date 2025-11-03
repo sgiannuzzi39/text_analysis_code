@@ -105,79 +105,59 @@
 }
   footer { margin-top:18px; color:#666; font-size:13px }
 
-  /* corpora overview card styles */
-.corpus-wrapper {
-  display:flex;
-  gap: calc(var(--card-gap) * 0.75); /* a touch smaller than global gap so badges don't look far apart */
-  align-items:stretch;
-  flex-wrap:wrap;
+  /* corpora overview card styles (kept — we'll use per-card containers) */
+.corpora-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-top: 6px;
 }
 .corpus-card {
-  flex: 1 1 320px;
   background: var(--card-bg);
   border-radius: 10px;
-  padding: 16px;                      /* slightly bigger inner padding than before */
-  box-shadow: none;
-  border: 1px solid rgba(11,37,64,0.03);
-  margin-bottom: 8px;                 /* small breathing between stacked cards on narrow screens */
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(9,23,40,0.03);
+  border: 1px solid rgba(11,37,64,0.04);
+  min-width: 220px;
 }
   .corpus-title { font-weight:700; font-size:15px; margin-bottom:6px; color:#0b2540; }
-  .corpus-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; color:#444; font-size:13px; }
-  .meta-item { background:#f3f6f9; padding:6px 8px; border-radius:6px; font-weight:600; color:#222; }
-  .stat-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #eee; font-size:14px; }
-  .stat-row:last-child { border-bottom: none; }
+  .corpus-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; color:#444; font-size:13px; }
+  .meta-item { background:#f3f6f9; padding:7px 10px; border-radius:6px; font-weight:600; color:#222; }
+  .stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #f1f3f5;
+  align-items: center;
+  line-height: 1.25;
+  font-size: 14px;
+}
+  .stat-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
   .stat-label { color:#555 }
   .stat-value { font-weight:700 }
-  /* prettier "show more" button and animated pub list */
-.pub-badges {
+
+  .pub-badges {
   display:flex;
   gap:10px;
   flex-wrap:wrap;
   align-items:flex-start;
-  max-height: 4.8em;            /* shows roughly 4 small badges by default */
+  max-height: 4.8em;
+  margin-top: 6px;
   overflow: hidden;
   transition: max-height 360ms cubic-bezier(.2,.9,.2,1), opacity 250ms ease;
-  will-change: max-height;
 }
-.pub-badges.expanded {
-  max-height: 480px;
-}
-
-.pub-toggle {
-  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-  color: var(--ai-color);
-  border: 1px solid rgba(11,37,64,0.06);
-  padding: 8px 10px;
-  border-radius: 10px;
-  font-weight:700;
-  cursor:pointer;
-  font-size:13px;
-  display:inline-flex;
-  gap:8px;
-  align-items:center;
-  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
-  box-shadow: 0 2px 8px rgba(11,37,64,0.04);
-}
-.pub-toggle:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(11,37,64,0.08); }
-
-/* small chevron icon using ::after so no extra markup required */
-.pub-toggle::after{
-  content: "▾";
-  font-size:11px;
-  opacity:0.85;
-  transform-origin:center;
-  transition: transform .18s ease;
-}
-.pub-toggle[aria-expanded="true"]::after{ transform: rotate(180deg); }
-
-/* tighten badge appearance */
+.pub-badges.expanded { max-height: 480px; }
 .pub-badge { font-size:12px; padding:6px 8px; border-radius:999px; background:rgba(0,129,207,0.06); color:var(--ai-color); }
 
-  @media(max-width:980px){
-    .layout{ grid-template-columns:1fr } .corpus-wrapper{ flex-direction:column }
-    .hero { flex-direction: column; align-items:flex-start }
-    .hero .nav { margin-left:0; width:100%; justify-content:flex-start }
-  }
+/* responsive: stack on small screens */
+@media(max-width:980px){
+  .corpora-grid { grid-template-columns: 1fr; }
+  .layout{ grid-template-columns:1fr }
+  .hero { flex-direction: column; align-items:flex-start }
+  .hero .nav { margin-left:0; width:100%; justify-content:flex-start }
+}
 
   /* tag cloud (kept for optional usage) */
   .tag-cloud { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:flex-start; line-height:1; padding:8px; }
@@ -201,7 +181,7 @@
     <div style="display:flex;gap:12px;align-items:center">
       <div>
         <div class="site-title">Data Visualization Landing Page</div>
-        <div class="lead">Comparing AI-assisted news articles versus regular, non-AI influenced articles — frequencies, POS, punctuation, perplexity &amp; TTR</div>
+        <div class="lead">Comparing AI-assisted news articles versus regular, non-AI influenced articles</div>
       </div>
     </div>
   </div>
@@ -216,10 +196,20 @@
   </nav>
 </div>
 
-<!-- CORPORA OVERVIEW -->
+<!-- CORPORA OVERVIEW (SPLIT INTO TWO CARDS) -->
 <div id="corpora_overview_panel" class="panel">
-  <div class="section-title">Text overview</div>
-  <div id="corpora_overview_container"><div style="color:#666">Loading overview…</div></div>
+  <div class="section-title">Text Overview</div>
+
+  <!-- NEW: two-card grid -->
+  <div class="corpora-grid" id="corpora_overview_container">
+    <div id="ai_corpus_card" class="corpus-card" aria-live="polite">
+      <div style="color:#666">Loading AI corpus…</div>
+    </div>
+
+    <div id="reg_corpus_card" class="corpus-card" aria-live="polite">
+      <div style="color:#666">Loading Regular corpus…</div>
+    </div>
+  </div>
 </div>
 
 <!-- Averages -->
@@ -252,12 +242,12 @@
 
 <div class="layout" style="margin-top:12px">
   <div class="panel">
-    <div class="section-title">Top 15 words — AI-Assisted</div>
+    <div class="section-title">Top 10 words — AI-Assisted</div>
     <div id="ai_top_bar" style="height:320px"></div>
   </div>
 
   <div class="panel">
-    <div class="section-title">Top 15 words — Regular Articles</div>
+    <div class="section-title">Top 10 words — Regular Articles</div>
     <div id="reg_top_bar" style="height:320px"></div>
   </div>
 
@@ -328,17 +318,61 @@ const _comp = getComputedStyle(document.documentElement);
 const COLOR_AI = (_comp.getPropertyValue('--ai-color') || '#0081cf').trim();
 const COLOR_REG = (_comp.getPropertyValue('--reg-color') || '#b39cd0').trim();
 
-/* ---------- Corpora overview (clean cards) ---------- */
+/* ---------- Corpora overview (split into two cards) ---------- */
 function shortListPubs(s){ if(!s) return []; return s.split(/\s*;\s*/).map(x=>x.trim()).filter(Boolean); }
+
+/**
+ * buildCorpusCardHTML - returns markup for a single corpus card (AI or Regular)
+ */
+function buildCorpusCardHTML(name, row) {
+  if (!row) {
+    return `<div class="corpus-title">${name} corpus</div><div style="color:#666">No data</div>`;
+  }
+  const n_files = fmt(row.n_files || row.num_files || row.N || '');
+  const tokens = fmt(row.total_tokens || row.total_tokens || '');
+  const vocab = fmt(row.vocab_size || row.vocab || '');
+  const avg_ttr = Number(row.avg_ttr || NaN);
+  const avg_perp = Number(row.avg_perplexity || NaN);
+  const pubs = shortListPubs(row.publications_list || row.publications || '');
+  const shortPubs = pubs.slice(0, 4);
+  const fullRaw = (row.publications_list || row.publications || '').replace(/"/g, '&quot;');
+
+  return `
+    <div class="corpus-title">${name} corpus</div>
+    <div class="corpus-meta">
+      <div class="meta-item">Files: ${n_files}</div>
+      <div class="meta-item">Tokens: ${tokens}</div>
+      <div class="meta-item">Vocab: ${vocab}</div>
+    </div>
+    <div class="stat-row"><div class="stat-label">Avg TTR</div><div class="stat-value">${isNaN(avg_ttr)?'-':avg_ttr.toFixed(4)}</div></div>
+    <div class="stat-row"><div class="stat-label">Avg perplexity</div><div class="stat-value">${isNaN(avg_perp)?'-':avg_perp.toFixed(2)}</div></div>
+    <div class="stat-row"><div class="stat-label">Contributing publications</div><div class="stat-value">${fmt(pubs.length)}</div></div>
+
+    <div class="pub-badges" id="pubs-${name}" data-total="${pubs.length}">
+      ${ shortPubs.map(p => `<span class="pub-badge">${p}</span>`).join('') }
+      ${ pubs.length === 0 ? '<span style="color:#888">None listed</span>' : '' }
+    </div>
+
+    ${ pubs.length > 4 ? `<div style="margin-top:8px"><button class="pub-toggle" data-corpus="${name}" data-all="${fullRaw}" aria-expanded="false">Show all (${pubs.length})</button></div>` : '' }
+  `;
+}
+
+/**
+ * renderCorporaOverviewFromCSV - populates the two cards (AI and Regular)
+ */
 function renderCorporaOverviewFromCSV(csvText){
-  const container = document.getElementById('corpora_overview_container');
+  const aiMount = document.getElementById('ai_corpus_card');
+  const regMount = document.getElementById('reg_corpus_card');
+
   if (!csvText) {
-    container.innerHTML = '<div style="color:#666">perplexity_ttr_summary.csv not found.</div>';
+    aiMount.innerHTML = '<div style="color:#666">perplexity_ttr_summary.csv not found.</div>';
+    regMount.innerHTML = '<div style="color:#666">perplexity_ttr_summary.csv not found.</div>';
     return;
   }
   const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
   if (!parsed || !parsed.data || parsed.data.length === 0){
-    container.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
+    aiMount.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
+    regMount.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
     return;
   }
 
@@ -349,98 +383,37 @@ function renderCorporaOverviewFromCSV(csvText){
     if (name) rows[name] = r;
   });
 
-  const order = ['AI','Regular'];
-  const VISIBLE_PUBS = 4; // show 4 pubs before "Show all"
+  // Build and inject HTML for each card
+  aiMount.innerHTML = buildCorpusCardHTML('AI', rows['AI']);
+  regMount.innerHTML = buildCorpusCardHTML('Regular', rows['Regular']);
 
-  let html = '<div class="corpus-wrapper">';
-  order.forEach(name => {
-    const r = rows[name];
-    if (!r) {
-      html += `<div class="corpus-card"><div class="corpus-title">${name}</div><div style="color:#666">No data</div></div>`;
-      return;
-    }
-
-    const n_files = fmt(r.n_files || r.num_files || r.N || '');
-    const tokens = fmt(r.total_tokens || r.total_tokens || '');
-    const vocab = fmt(r.vocab_size || r.vocab || '');
-    const avg_ttr = Number(r.avg_ttr || NaN);
-    const avg_perp = Number(r.avg_perplexity || NaN);
-
-    // publications list parsed into an array
-    const pubs = shortListPubs(r.publications_list || r.publications || '');
-    const shortPubs = pubs.slice(0, VISIBLE_PUBS);
-
-    // encode full list for data attribute (basic escaping)
-    const fullRaw = (r.publications_list || r.publications || '').replace(/"/g, '&quot;');
-
-    html += `<div class="corpus-card" data-corpus="${name}">
-      <div class="corpus-title">${name} corpus</div>
-      <div class="corpus-meta">
-        <div class="meta-item">Files: ${n_files}</div>
-        <div class="meta-item">Tokens: ${tokens}</div>
-        <div class="meta-item">Vocab: ${vocab}</div>
-      </div>
-      <div class="stat-row"><div class="stat-label">Avg TTR</div><div class="stat-value">${isNaN(avg_ttr)?'-':avg_ttr.toFixed(4)}</div></div>
-      <div class="stat-row"><div class="stat-label">Avg perplexity</div><div class="stat-value">${isNaN(avg_perp)?'-':avg_perp.toFixed(2)}</div></div>
-      <div class="stat-row"><div class="stat-label">Contributing publications</div><div class="stat-value">${fmt(pubs.length)}</div></div>
-
-      <div class="pub-badges" id="pubs-${name}" data-total="${pubs.length}">
-        ${ shortPubs.map(p => `<span class="pub-badge">${p}</span>`).join('') }
-        ${ pubs.length === 0 ? '<span style="color:#888">None listed</span>' : '' }
-      </div>`;
-
-    // only render the toggle if there are more than VISIBLE_PUBS
-    if (pubs.length > VISIBLE_PUBS) {
-      // prettier toggle button (inline styles so you don't need to touch CSS)
-      html += `
-        <div style="margin-top:8px">
-          <button class="pub-toggle" data-corpus="${name}" data-all="${fullRaw}" aria-expanded="false"
-            style="background:linear-gradient(90deg, rgba(11,129,207,0.12), rgba(179,156,208,0.12)); border:1px solid rgba(11,129,207,0.16); color:#08324a; padding:6px 10px; border-radius:999px; cursor:pointer; font-weight:600;">
-            Show all (${pubs.length})
-          </button>
-        </div>`;
-    }
-
-    html += `</div>`; // close corpus-card
-  });
-
-  html += '</div>'; // close wrapper
-  container.innerHTML = html;
-
-  // Toggle behavior (attach to any created .pub-toggle)
+  // Attach toggles (same behavior as before)
   document.querySelectorAll('.pub-toggle').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.removeEventListener('click', btn.__pubToggleHandler); // remove previous if any
+    const handler = () => {
       const corpus = btn.getAttribute('data-corpus');
       const raw = btn.getAttribute('data-all') || '';
       const node = document.getElementById(`pubs-${corpus}`);
       if (!node) return;
-
       const parts = raw.split(/\s*;\s*/).filter(Boolean);
       const total = parts.length;
       const isExpanded = node.classList.toggle('expanded');
-
-      // accessibility attr
       btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
 
       if (isExpanded) {
-        // show all
         node.innerHTML = parts.map(p => `<span class="pub-badge">${p}</span>`).join('');
         btn.textContent = 'Show fewer';
-        btn.style.background = 'linear-gradient(90deg, rgba(11,129,207,0.14), rgba(179,156,208,0.14))';
-        btn.style.border = '1px solid rgba(11,129,207,0.18)';
         btn.setAttribute('data-shown','all');
       } else {
-        // collapse back to first VISIBLE_PUBS
-        node.innerHTML = parts.slice(0, VISIBLE_PUBS).map(p => `<span class="pub-badge">${p}</span>`).join('');
+        node.innerHTML = parts.slice(0, 4).map(p => `<span class="pub-badge">${p}</span>`).join('');
         btn.textContent = `Show all (${total})`;
-        btn.style.background = 'linear-gradient(90deg, rgba(11,129,207,0.12), rgba(179,156,208,0.12))';
-        btn.style.border = '1px solid rgba(11,129,207,0.16)';
         btn.setAttribute('data-shown','partial');
-
-        // keep focus on the button to avoid jarring scroll; optionally scroll the badge area into view:
         node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-    });
+    };
+    btn.addEventListener('click', handler);
+    // store handler reference so we can remove it next time if needed
+    btn.__pubToggleHandler = handler;
   });
 }
 
@@ -516,73 +489,134 @@ function renderWordCloud(elementId, wcArray, title) {
   });
   el.appendChild(cloudContainer);
 }
-function renderTopBar(id, items, title){
+/* REPLACE existing renderTopBar and the two calls that invoke it with this version */
+
+/**
+ * renderTopBar - renders a horizontal bar chart showing exactly `displayN` labels if possible.
+ * - `items` may be an array of [token,count] pairs OR objects; function is flexible.
+ * - `displayN` (optional) controls how many bars to show (default 10).
+ */
+function renderTopBar(id, items, title, displayN = 10) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (!items || items.length === 0) { 
-    el.innerHTML = '<div style="padding:12px;color:#666">No data</div>'; 
-    return; 
+  if (!items || items.length === 0) {
+    el.innerHTML = '<div style="padding:12px;color:#666">No data</div>';
+    return;
   }
 
   // Excluded tokens (case-insensitive)
-  const EXCLUDE = ['https','beth','mcdermott','www','com','byline','ai','date'];
+  const EXCLUDE = new Set(['https','beth','mcdermott','www','com','byline','ai','date']);
 
-  // Filter out excluded/empty tokens, keeping numeric counts
-  const filtered = items
-    .filter(it => {
-      const tok = Array.isArray(it) ? it[0] : (it.token || it.word || Object.values(it)[0]);
-      if (!tok) return false;
-      const clean = String(tok).trim().toLowerCase();
-      return clean && !EXCLUDE.includes(clean);
-    })
-    .map(it => {
-      const tok = Array.isArray(it) ? it[0] : (it.token || it.word || Object.values(it)[0]);
-      const cnt = Array.isArray(it) ? it[1] : (it.count || it.value || Object.values(it)[1] || 0);
-      return [String(tok).trim(), Number(cnt) || 0];
-    });
-
-  // Keep top 15
-  const top = filtered.slice(0, 15);
-
-  if (top.length === 0) { 
-    el.innerHTML = '<div style="padding:12px;color:#666">No valid labels after filtering.</div>'; 
-    return; 
+  // Normalize & sanitize items into flat arrays of [token, count]
+  const normalized = [];
+  for (const it of items) {
+    try {
+      if (Array.isArray(it)) {
+        normalized.push([String(it[0] ?? ''), Number(it[1] ?? 0)]);
+        continue;
+      }
+      // try sensible keys
+      const tok = (it && (it.token || it.word)) || (it && Object.values(it)[0]) || '';
+      const cnt = (it && (it.count || it.value)) || (it && Object.values(it)[1]) || 0;
+      normalized.push([String(tok ?? ''), Number(cnt ?? 0)]);
+    } catch (e) {
+      // skip any weird entry
+      console.warn('Skipping weird topbar item', it, e);
+    }
   }
 
-  const words = top.map(i => i[0]);
-  const counts = top.map(i => i[1]);
-  const n = words.length;
-  const yPositions = Array.from({length:n}, (_,i) => n - 1 - i);
-  const leftMargin = Math.min(520, 90 + Math.round(Math.max(...words.map(w => w.length)) * 7));
+  // filter out excluded / empty / non-string tokens; dedupe by token using latest count
+  const map = new Map();
+  for (let [tok, cnt] of normalized) {
+    if (!tok) continue;
+    const clean = String(tok).trim();
+    if (!clean) continue;
+    const lower = clean.toLowerCase();
+    if (EXCLUDE.has(lower)) continue;
+    // store aggregated counts (sum if duplicate)
+    map.set(clean, (map.get(clean) || 0) + (Number.isFinite(cnt) ? cnt : 0));
+  }
+
+  // sort descending and take top displayN
+  const sorted = Array.from(map.entries()).sort((a,b) => b[1] - a[1]).slice(0, displayN);
+
+  if (!sorted.length) {
+    el.innerHTML = '<div style="padding:12px;color:#666">No valid labels after filtering.</div>';
+    return;
+  }
+
+  // Build final arrays (reverse so largest is at top)
+  let words = sorted.map(([w]) => String(w));
+  let counts = sorted.map(([_,c]) => Number(c));
+
+  // Reverse order for horizontal bar with top = largest
+  words = words.slice().reverse();
+  counts = counts.slice().reverse();
+
+  // Defensive truncation of extremely long labels (keeps UI sane)
+  const MAX_LABEL_CHARS = 60;
+  const truncatedWords = words.map(w => (w.length > MAX_LABEL_CHARS ? w.slice(0, MAX_LABEL_CHARS - 1) + '…' : w));
+
+  // sanitize types
+  const y = truncatedWords.map(w => String(w));
+  const x = counts.map(n => (Number.isFinite(n) ? n : 0));
+
+  // compute left margin from longest label (but clamp to sensible bounds)
+  const maxLabelLen = Math.max(...truncatedWords.map(s => s.length));
+  const leftMargin = Math.min(520, Math.max(120, 90 + Math.round(maxLabelLen * 7)));
+
+  // choose color heuristically based on id
+  const color = String(id).toLowerCase().includes('reg') ? COLOR_REG : COLOR_AI;
 
   const trace = {
-    x: counts.slice().reverse(),
-    y: yPositions,
+    x: x,
+    y: y,
     type: 'bar',
     orientation: 'h',
-    marker: { color: COLOR_AI },
-    hovertemplate: '%{text}<br>%{x}<extra></extra>',
-    text: words.slice().reverse()
+    marker: { color },
+    hovertemplate: '%{y} — %{x}<extra></extra>'
   };
 
   const layout = {
     title,
     margin: { l: leftMargin, t: 36, b: 36, r: 24 },
     yaxis: {
-      tickmode: 'array',
-      tickvals: yPositions,
-      ticktext: words.slice().reverse(),
-      autorange: false,
-      range: [ -0.5, n - 0.5 ],
-      automargin: true,
-      tickfont: { size: 13 }
+      type: 'category',   // categorical axis (safe)
+      tickangle: 0,
+      automargin: false   // avoid autosizing loops; we set margin.l explicitly
     },
-    xaxis: { title: 'Count', automargin: true },
-    bargap: 0.18
+    xaxis: {
+      title: 'Count',
+      automargin: true
+    },
+    bargap: 0.16
   };
 
-  Plotly.react(el, [trace], layout, { displayModeBar: false, responsive: true });
+  // Render with try/catch — if Plotly fails we fallback to a readable HTML list
+  try {
+    // clear container to avoid accidental circular references
+    el.innerHTML = '';
+    Plotly.newPlot(el, [trace], layout, { displayModeBar: false, responsive: true });
+  } catch (err) {
+    console.error('Plotly failed to render top-bar:', err);
+    // graceful fallback: show plain list
+    const ul = document.createElement('ul');
+    ul.style.padding = '12px 16px';
+    ul.style.margin = '0';
+    ul.style.listStyle = 'none';
+    ul.style.fontSize = '13px';
+    ul.style.color = '#222';
+    for (let i = truncatedWords.length - 1; i >= 0; i--) {
+      const li = document.createElement('li');
+      li.style.padding = '6px 0';
+      li.textContent = `${truncatedWords[i]} — ${counts[i]}`;
+      ul.appendChild(li);
+    }
+    el.appendChild(ul);
+  }
 }
+
+
 
 /* ---------- Punctuation (exclude ellipses) ---------- */
 function renderPunctuationCSV(csvText){
@@ -668,9 +702,34 @@ function renderPOSRows(posRows){
   const regCounts = sorted.map(r=>Number(r.reg_count||0));
   const aiProp = sorted.map(r=>Number(r.ai_prop||0)*100);
   const regProp = sorted.map(r=>Number(r.reg_prop||0)*100);
-  Plotly.newPlot('pos_grouped_plot', [{x:labels,y:aiCounts,name:'AI',type:'bar',marker:{color:COLOR_AI}},{x:labels,y:regCounts,name:'Regular',type:'bar',marker:{color:COLOR_REG}}], {barmode:'group', margin:{l:60,t:40,b:120}, xaxis:{tickangle:-45}}, {displayModeBar:false, responsive:true});
-  Plotly.newPlot('pos_diff_plot', [{x:labels,y:aiProp,name:'AI (%)',type:'bar',marker:{color:COLOR_AI}},{x:labels,y:regProp,name:'Regular (%)',type:'bar',marker:{color:COLOR_REG}}], {barmode:'group', margin:{l:60,t:40,b:120}, xaxis:{tickangle:-45}, yaxis:{title:'Proportion (%)'} }, {displayModeBar:false, responsive:true});
+
+  // layout for grouped counts plot (adds y-axis title)
+  const layoutCounts = {
+    barmode: 'group',
+    margin: { l: 80, t: 40, b: 120, r: 24 },
+    xaxis: { tickangle: -45, automargin: true },
+    yaxis: { title: 'Count', automargin: true }
+  };
+
+  Plotly.newPlot('pos_grouped_plot', [
+    { x: labels, y: aiCounts, name: 'AI', type: 'bar', marker: { color: COLOR_AI } },
+    { x: labels, y: regCounts, name: 'Regular', type: 'bar', marker: { color: COLOR_REG } }
+  ], layoutCounts, { displayModeBar: false, responsive: true });
+
+  // layout for proportion (%) plot (keeps existing y-axis title)
+  const layoutProp = {
+    barmode: 'group',
+    margin: { l: 80, t: 40, b: 120, r: 24 },
+    xaxis: { tickangle: -45, automargin: true },
+    yaxis: { title: 'Proportion (%)', automargin: true }
+  };
+
+  Plotly.newPlot('pos_diff_plot', [
+    { x: labels, y: aiProp, name: 'AI (%)', type: 'bar', marker: { color: COLOR_AI } },
+    { x: labels, y: regProp, name: 'Regular (%)', type: 'bar', marker: { color: COLOR_REG } }
+  ], layoutProp, { displayModeBar: false, responsive: true });
 }
+
 
 /* ---------- Sentence length ---------- */
 function renderSentenceDistribution(csvText){
@@ -903,10 +962,12 @@ async function loadAndRender(){
     noteEl.textContent = 'No token CSVs found. Place ai_freqs.csv & reg_freqs.csv (or corpora_word_comparison.csv) in this folder and reload.';
   }
 
-  if (aiCounter && regCounter) {
-    renderTopBar('ai_top_bar', topNFromCounter(aiCounter, 20), 'Top 15 — AI-Assisted');
-    renderTopBar('reg_top_bar', topNFromCounter(regCounter, 20), 'Top 15 — Regular');
-  }
+ if (aiCounter && regCounter) {
+  // request a larger candidate set (20 or 30) to allow exclusions to be removed,
+  // but render exactly 10 visible bars
+  renderTopBar('ai_top_bar', topNFromCounter(aiCounter, 30), 'Top 10 — AI-Assisted', 10);
+  renderTopBar('reg_top_bar', topNFromCounter(regCounter, 30), 'Top 10 — Regular', 10);
+}
 
   if (posText) {
     const parsedPos = Papa.parse(posText, { header:true, skipEmptyLines:true });
