@@ -381,18 +381,20 @@ This year is probably a prime example of why the league should consider pushing 
 
 #### Median MATTR
 
-- **2025-09-12_suspect-in-south-shore-immigrant-shelter-rape-case-learns-fate-what-the-jury-decided_3d3c6ca5.txt** — MATTR=0.7653, tokens=495
+- **2025-08-20_fall-festival-haunted-house-and-zombie-encounters-water-wizz-is-getting-haunted_ac1d5106.txt** — MATTR=0.7653, tokens=613
 
 ```text
-Title: Suspect in South Shore immigrant shelter rape case learns fate. What the jury decided
-BylineMatch: jsonld:author:, The Patriot Ledger
-Date (ISO): 2025-09-12T20:21:06+00:00
-Date (raw): 2025-09-12T20:21:06Z
-Source URL: https://www.patriotledger.com/story/news/crime/2025/09/12/rockland-ma-haitian-man-guilty-rape-child-14-year-old-migrant-shelter-hotel-comfort-inn/86118581007/
+Title: Fall festival, haunted house, and zombie encounters: Water Wizz is getting haunted
+BylineMatch: jsonld:author:, New Bedford Standard-Times
+Date (ISO): 2025-08-20T08:03:10+00:00
+Date (raw): 2025-08-20T08:03:10Z
+Source URL: https://www.southcoasttoday.com/story/lifestyle/things-to-do/2025/08/20/water-wizz-is-hosting-hallowizz-this-halloween-in-wareham/85710439007/
 
-A high-profile rape case involving two Haitian migrants housed at a Rockland hotel shelter ended Thursday, Sept. 11, with a guilty verdict in Plymouth Superior Court.
+WAREHAM — After decades of bringing summer fun to the area as the only local water park, Water Wizz is now diving into Halloween festivities.
 
-Cory B. Alvarez , 27, was convicted of aggravated rape of a child after a four-day trial, according to a statement from the office of Plymouth County District Attorney Tim Cruz. The assault occurred March 13, 2024, at the Comfort Inn on Hingham Street, which was being used to shelter migrant families. 
+The Wareham staple will be offering something for everyone to enjoy this spooky season, from not-so-scary family fun to frightening thrills that will keep you up at night.
+
+HalloWizz is making a huge splash at its 3031 Cranberry Highway location every weekend, Friday through Sunday, from Sept. 
 
 [...trimmed...]
 
@@ -456,6 +458,38 @@ Freddie Freeman's walk-off home run in the bottom of the 18th won it for the Dod
 
 #### Highest perplexity
 
+- **2025-09-15_hunt-gather-feast-elevate-fresh-game-and-fish-with-wild-edibles_189a8393.txt** — perplexity=14121.815629, MATTR=0.7811980830670938
+
+```text
+Title: 'Hunt. Gather. Feast.: Elevate fresh game and fish with wild edibles'
+BylineMatch: visible_class:byline:Nevin Martell | Studio Gannett
+Date (ISO): 2025-09-15T12:00:23+00:00
+Date (raw): 2025-09-15T12:00:23Z
+Source URL: https://eu.usatoday.com/story/sports/outdoors/2025/09/15/foraging-for-wild-edible-plants/83740712007/
+
+When heading into the field to bag a buck or snag some salmon, don't forget there's further bounty to be harvested. Forests, grasslands, wetlands, rivers and lakes are brimming with edible wild plants and mushrooms that are delicious and often easier to score than most game. That's why hunters and anglers should become foragers, too."You can save a bad day and enhance a good one," says Hank Shaw, a longtime angler, forager and hunter, who is the author of several cook
+
+[...trimmed...]
+
+```
+
+- **2025-10-27_jennifer-lopez-recruits-linda-perry-to-nail-the-viral-nicki-minaj-mashup-trend_f5771d62.txt** — perplexity=15740.501096, MATTR=0.7719772403982924
+
+```text
+Title: 'Jennifer Lopez recruits Linda Perry to nail the viral Nicki Minaj mashup trend'
+BylineMatch: visible_class:byline:Edward Segarra USA TODAY
+Date (ISO): 2025-10-27T22:40:08.472864+00:00
+Date (raw): 2025-10-27T22:40:08.472864117Z
+Source URL: https://eu.usatoday.com/story/entertainment/music/2025/10/27/jennifer-lopez-linda-perry-tiktok-mashup-nicki-minaj/86935005007/
+
+If 4 Non Blondes are ever in search of a new member, Jennifer Lopez is one brunette who would gladly oblige.
+
+The pop star and actress, 56, met up with the alternative rock band's lead singer, Linda Perry , for an unexpected duet on social media on Sunday, Oct. 26. 4 Non Blondes' early '90s hit " What's Up? " has taken TikTok by storm thanks to a trend that involves users lip-syncing to the mashup of the track with Nicki 
+
+[...trimmed...]
+
+```
+
 - **2025-10-28_titans-depth-chart-complete-position-by-position-roster-before-nfl-trade-deadlin_e7a1fae4.txt** — perplexity=18816.477887, MATTR=0.7070138888888892
 
 ```text
@@ -476,58 +510,24 @@ Combine those trades with the myriad injuries and roster moves that have accompa
 
 ```
 
-- **2025-10-28_freddie-freeman-héroe-dodgers-vencen-a-blue-jays-en-18-innings-de-pura-locura_112e9d31.txt** — perplexity=75298.825263, MATTR=0.7889639115250274
-
-```text
-Title: '¿Freddie Freeman héroe? Dodgers vencen a Blue Jays en 18 innings de pura locura'
-BylineMatch: visible_class:byline:Boris Q'va USA TODAY
-Date (ISO): 2025-10-28T16:50:37.036244+00:00
-Date (raw): 2025-10-28T16:50:37.036244136Z
-Source URL: https://eu.usatoday.com/story/sports/mlb/2025/10/28/dodgers-vencen-a-blue-jays-en-18-innings-el-juego-mas-largo-de-la-serie-mundial/86943904007/
-
-El reloj marcaba casi la medianoche y, sin embargo, nadie se movía de sus asientos. En el Dodger Stadium , 52,654 almas contuvieron la respiración durante seis horas y 39 minutos de pura locura beisbolera. Fue un partido que pareció infinito, una sinfonía de suspenso que se extendió durante 18 entradas hasta que Freddie Freeman , con un solo swing, liberó a Los Ángeles con un jonrón histórico.
-
-Sandy Koufax, leyenda viva del béisbol y símbolo eterno de los Dodgers , a sus 89 años, no pudo contener la emoción. 
-
-[...trimmed...]
-
-```
-
-- **2025-10-24_kim-kardashian-revela-que-sufrió-un-aneurisma-por-qué-es-una-alerta-crucial-para_4a4a8a64.txt** — perplexity=111434.629958, MATTR=0.7994697773064703
-
-```text
-Title: 'Kim Kardashian revela que sufrió un aneurisma, por qué es una alerta crucial para las mujeres latinas'
-BylineMatch: visible_class:byline:Boris Q'va USA TODAY
-Date (ISO): 2025-10-24T21:55:52+00:00
-Date (raw): 2025-10-24T21:55:52Z
-Source URL: https://eu.usatoday.com/story/news/2025/10/24/aneurisma-cerebral-el-caso-de-kim-kardashian-alerta-para-mujeres-latina/86874645007/
-
-Kim Kardashian se sinceró esta semana sobre uno de los momentos más aterradores de su vida: un aneurisma cerebral detectado durante una resonancia magnética.
-
-“Fue un pequeño aneurisma”, dijo frente a las cámaras, mientras explicaba que la tensión emocional y las responsabilidades de proteger a sus cuatro hijos la habían llevado a niveles de ansiedad “nunca antes experimentados”, expresó.
-
-La escena, que se volvió v
-
-[...trimmed...]
-
-```
-
 #### Median perplexity
 
-- **2025-10-28_cuomo-cuts-mamdanis-big-lead-in-half-in-nyc-mayors-race-suffolk-poll-shows_4978f63c.txt** — perplexity=4828.264292, MATTR=0.7678324225865207
+- **2025-10-27_john-dickerson-cbs-evening-news-co-anchor-is-leaving-the-network_48b15717.txt** — perplexity=4820.243342, MATTR=0.7396086105675134
 
 ```text
-Title: 'Cuomo cuts Mamdani's big lead in half in NYC mayor's race, Suffolk Poll shows'
-BylineMatch: visible_class:byline:Terry Collins USA TODAY
-Date (ISO): 2025-10-28T03:07:13.339823+00:00
-Date (raw): 2025-10-28T03:07:13.339823152Z
-Source URL: https://eu.usatoday.com/story/news/politics/2025/10/27/nyc-mayor-race-cuomo-cuts-mamdani-lead-latest-poll/86935693007/
+Title: 'John Dickerson, 'CBS Evening News' co-anchor, is leaving the network'
+BylineMatch: visible_class:byline:Brendan Morrow USA TODAY
+Date (ISO): 2025-10-27T15:23:32.758589+00:00
+Date (raw): 2025-10-27T15:23:32.758589932Z
+Source URL: https://eu.usatoday.com/story/entertainment/tv/2025/10/27/john-dickerson-cbs-evening-news-leave/86927991007/
 
-Former Gov. Andrew Cuomo has cut in half the double-digit lead of heavy favorite Democratic nominee Zohran Mamdani with a week to go in the New York City mayor’s race , according to a new Suffolk University poll.
+"CBS Evening News" is going through another shakeup.
 
-Cuomo, an independent candidate who has trailed Mamdani by more than 20 points in a September poll, is now behind by 10, the latest Suffolk poll released on Oct. 27 revealed.
+John Dickerson, who took over as co-anchor of CBS' evening news broadcast in January following the departure of Norah O'Donnell , is leaving the network at the end of the year.
 
-Mamdani, a democratic socialist state assemblyman, is ahead of Cuomo, 44% to 34%, in the days leading up to the Nov. 
+Dickerson shared the news in an Instagram post on Monday, Oct. 27.
+
+"I am extremely grateful for all that CBS gave me — the work, the audience's attention and the honor of being a part of the network's history — and I am grateful for my dear colleagues who've made me a better journalist and a better human," he wrote. 
 
 [...trimmed...]
 

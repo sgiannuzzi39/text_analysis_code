@@ -23,19 +23,19 @@ WINDOW = 50  # recommended starting value; try 30, 50, 100 to test sensitivity
 INPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("perdoc_tokens.csv")
 OUTPUT = INPUT.with_name("perdoc_mattr.csv")
 
-def compute_mattr_from_tokens_list(tokens, w=50):
+def compute_mattr_from_tokens_list(tokens, window=50):
     n = len(tokens)
     if n == 0:
         return float("nan")
     # If doc shorter than window: return unique/n (one-window fallback)
-    if n < w:
+    if n < window:
         return len(set(tokens)) / n
     s = 0.0
     count = 0
     # sliding windows
-    for i in range(0, n - w + 1):
-        win = tokens[i:i+w]
-        s += len(set(win)) / w
+    for i in range(0, n - window + 1):
+        win = tokens[i:i+window]
+        s += len(set(win)) / window
         count += 1
     return s / count if count else float("nan")
 
