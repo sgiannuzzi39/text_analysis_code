@@ -17,7 +17,7 @@ python /Users/sofiagiannuzzi/Desktop/text_analysis_code/convert_saved_ai_htmls_t
 ```
 This converts HTML files into .txt files and updates ai_articles_index.csv.
 
-2. Generate Core Analysis CSVs
+### 2. Generate Core Analysis CSVs
 From the analysis folder:
 
 ```bash
@@ -40,7 +40,7 @@ This script:
 | `sentence_length_stats.csv` | Mean/median sentence lengths |
 | `sentence_length_distribution.csv` | Sentence-length histogram bins |
 
-3. Compute Perplexity and MATTR Metrics
+### 3. Compute Perplexity and MATTR Metrics
 
 To calculate document-level lexical diversity and perplexity, run:
 
@@ -61,7 +61,7 @@ This script:
 | `perplexity_ttr_summary.csv` | Summary metrics for both corpora |
 
 
-4. Compute Full Per-Document MATTR and Examples
+### 4. Compute Full Per-Document MATTR and Examples
 For richer statistics (sentence length, punctuation density, and MATTR examples):
 
 ```bash
@@ -81,7 +81,7 @@ This script:
 
 - Exports representative examples (perdoc_examples.md) showing low/high/median MATTR & perplexity
 
-5. Launch the Visualization Site
+### 5. Launch the Visualization Site
 
 From the analysis folder, start a local web server:
 
@@ -106,7 +106,7 @@ You’ll see interactive visualizations for:
 
 - Per-document perplexity & MATTR histograms
 
-6. Regenerate Data When Files Change
+### 6. Regenerate Data When Files Change
 
 If you add or edit .txt files, re-run:
 
