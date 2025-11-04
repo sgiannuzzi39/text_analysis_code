@@ -188,9 +188,9 @@
 
   <nav class="nav" aria-label="Quick links">
     <a href="#avg_perplexity_chart">Avg Perplexity</a>
-    <a href="#avg_ttr_chart">Avg TTR</a>
+    <a href="#avg_ttr_chart">Avg MATTR</a>
     <a href="#perp_dist">Per-doc Perplexity</a>
-    <a href="#ttr_dist">Per-doc TTR</a>
+    <a href="#ttr_dist">Per-doc MATTR</a>
     <a href="#punct_plot">Punctuation</a>
     <a href="#pos_grouped_plot">POS</a>
   </nav>
@@ -220,14 +220,14 @@
   </div>
 
   <div class="panel" style="padding:10px">
-    <div class="section-title">Average TTR (type-token ratio)</div>
+    <div class="section-title">Average MATTR (type-token ratio)</div>
     <div id="avg_ttr_chart" style="height:180px"></div>
   </div>
 </div>
 
 <!-- Per-document distributions -->
 <div class="panel">
-  <div class="section-title">Per-document distributions (Perplexity & TTR)</div>
+  <div class="section-title">Per-document distributions (Perplexity & MATTR)</div>
   <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:8px">
     <div id="perp_dist" style="height:300px"></div>
     <div id="ttr_dist" style="height:300px"></div>
@@ -373,9 +373,23 @@ function buildCorpusCardHTML(name, row, avgMattr, sourceInfo = '') {
       <div class="meta-item">Tokens: ${tokens}</div>
       <div class="meta-item">Vocab: ${vocab}</div>
     </div>
-    <div class="stat-row"><div class="stat-label">Avg MATTR</div><div class="stat-value">${mattrStr}</div></div>
-    <div class="stat-row"><div class="stat-label">Avg perplexity</div><div class="stat-value">${isNaN(avgPerp)?'-':avgPerp.toFixed(2)}</div></div>
-    <div class="stat-row"><div class="stat-label">Contributing publications</div><div class="stat-value">${fmt(pubs.length)}</div></div>
+
+    <!-- Avg MATTR (keeps same alignment as other rows) -->
+    <div class="stat-row">
+      <div class="stat-label">Avg MATTR</div>
+      <div class="stat-value">${mattrStr}</div>
+    </div>
+
+    <!-- Avg perplexity: match other stat-row alignment (value right-aligned by CSS) -->
+    <div class="stat-row">
+      <div class="stat-label">Avg perplexity</div>
+      <div class="stat-value">${isNaN(avgPerp)?'-':avgPerp.toFixed(2)}</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-label">Contributing publications</div>
+      <div class="stat-value">${fmt(pubs.length)}</div>
+    </div>
 
     <div class="pub-badges" id="pubs-${name}" data-total="${pubs.length}">
       ${ shortPubs.map(p => `<span class="pub-badge">${p}</span>`).join('') }
@@ -700,40 +714,57 @@ function computeMATTRForTokens(tokensArray, W = DEFAULT_MATTR_WINDOW) {
 function computeMATTRsFromPerdocTokensCSV(csvText, windowSize = DEFAULT_MATTR_WINDOW) {
   if (!csvText) return {};
   const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+  const out = {};
+
+  // helper to normalize filename (strip path, toLowerCase)
+  const normFilename = (s) => {
+    if (!s && s !== 0) return '';
+    try {
+      const base = String(s).trim().split(/[\\/]/).slice(-1)[0];
+      return base.toLowerCase();
+    } catch (e) { return String(s || '').toLowerCase(); }
+  };
+
+  // headerless fallback
   if (!parsed || !parsed.data || parsed.data.length === 0) {
-    // try fallback to headerless parse
     const parsed2 = Papa.parse(csvText, { header: false, skipEmptyLines: true });
-    const out2 = {};
     for (const r of parsed2.data) {
       if (!r || r.length < 2) continue;
       const filename = String(r[0]).trim();
       const tokensCell = r[1];
       const toks = parseTokensField(tokensCell);
-      out2[filename] = { mattr: computeMATTRForTokens(toks, windowSize), tokens_count: toks.length };
+      out[normFilename(filename)] = { mattr: computeMATTRForTokens(toks, windowSize), tokens_count: toks.length, corpus: null, raw_filename: filename };
     }
-    return out2;
+    return out;
   }
-  const out = {};
-  // find best candidate header names for filename and tokens
+
+  // when there is a headered CSV
   const headerKeys = Object.keys(parsed.data[0] || {});
-  // possible names
-  const filenameKeys = ['filename', 'file', 'doc', 'docname', headerKeys[0]];
-  const tokensKeys = ['tokens', 'token_seq', 'token_list', 'tokenized', headerKeys[1]];
-  // choose the first that exists
-  const filenameKey = filenameKeys.find(k => k && (k in parsed.data[0])) || headerKeys[0];
-  const tokensKey = tokensKeys.find(k => k && (k in parsed.data[0])) || headerKeys[1];
+  // find best columns
+  const filenameCandidates = ['filename','file','doc','docname', headerKeys[0]];
+  const tokensCandidates = ['tokens','token_seq','token_list','tokenized','tokens_joined', headerKeys[1]];
+  const corpusCandidates = ['corpus','group','label','source','type'];
+
+  const filenameKey = filenameCandidates.find(k => k && (k in parsed.data[0])) || headerKeys[0];
+  const tokensKey = tokensCandidates.find(k => k && (k in parsed.data[0])) || headerKeys[1];
+  const corpusKey = corpusCandidates.find(k => k && (k in parsed.data[0])); // optional
 
   for (const r of parsed.data) {
-    const filename = String(r[filenameKey] ?? r[Object.keys(r)[0]] ?? '').trim();
-    if (!filename) continue;
+    const rawFilename = String(r[filenameKey] ?? r[Object.keys(r)[0]] ?? '').trim();
+    if (!rawFilename) continue;
     const tokensCell = r[tokensKey] ?? r[Object.keys(r)[1]] ?? '';
     const toks = parseTokensField(tokensCell);
-    out[filename] = { mattr: computeMATTRForTokens(toks, windowSize), tokens_count: toks.length };
+    const corpusVal = corpusKey ? String(r[corpusKey] ?? '').trim() : null;
+    out[normFilename(rawFilename)] = {
+      mattr: computeMATTRForTokens(toks, windowSize),
+      tokens_count: toks.length,
+      corpus: corpusVal ? corpusVal : null,
+      raw_filename: rawFilename
+    };
   }
+
   return out;
 }
-
-/* REPLACE existing renderTopBar and the two calls that invoke it with this version */
 
 /**
  * renderTopBar - renders a horizontal bar chart showing exactly `displayN` labels if possible.
@@ -1035,80 +1066,171 @@ function renderSentenceStats(csvText){
 function safeNumberArray(arr){ return (arr||[]).map(x=>Number(x)).filter(x=>isFinite(x)); }
 
 async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText) {
-  // perdocCsvText: original perdoc CSV (may contain doc-level ttr if no token sequences)
+  // perdocCsvText: original perdoc CSV (may contain doc-level ttr & perplexity)
   // perdocTokensCsvText: optional token sequence CSV (preferred)
-  // returns nothing; renders 'perp_dist' and 'ttr_dist' (now MATTR dist) plots
+  // renders 'perp_dist' and 'ttr_dist' (MATTR) + updates avg_ttr_chart
 
-  // parse per-document stats CSV (keep for perplexity + fallback)
-  const parsedDocs = perdocCsvText ? Papa.parse(perdocCsvText, { header:true, skipEmptyLines:true }) : null;
-  const docs = (parsedDocs && parsedDocs.data) ? parsedDocs.data.map(r => ({
-    filename: r.filename || r.file || r.doc || Object.values(r)[0],
-    corpus: r.corpus,
-    doc_tokens: Number(r.doc_tokens||r.tokens||0),
-    doc_types: Number(r.doc_types||0),
-    ttr: Number(r.ttr||NaN),
-    perplexity: Number(r.perplexity||NaN)
-  })).filter(d => d && d.corpus) : [];
+  // --- parse per-document stats CSV (for perplexity + fallback corpus mapping) ---
+  const parsedDocs = perdocCsvText ? Papa.parse(perdocCsvText, { header: true, skipEmptyLines: true }) : null;
+  const docs = (parsedDocs && parsedDocs.data)
+    ? parsedDocs.data.map(r => ({
+        filename: String(r.filename || r.file || r.doc || Object.values(r)[0] || '').trim(),
+        corpus: (r.corpus || r.Corpus || r.group || r.label || '').trim(),
+        doc_tokens: Number(r.doc_tokens || r.tokens || 0),
+        doc_types: Number(r.doc_types || 0),
+        ttr: Number(r.ttr || NaN),
+        perplexity: Number(r.perplexity || NaN),
+        rawRow: r
+      })).filter(d => d && d.filename)
+    : [];
 
-  const aiDocs = docs.filter(d => d.corpus === 'AI');
-  const regDocs = docs.filter(d => d.corpus === 'Regular');
+  // split docs by corpus names if available (exact matches 'AI' / 'Regular')
+  const aiDocs = docs.filter(d => String(d.corpus).toLowerCase() === 'ai');
+  const regDocs = docs.filter(d => String(d.corpus).toLowerCase() === 'regular');
 
-  // Perplexity rendering unchanged:
-  const perpsAI = safeNumberArray(aiDocs.map(d => d.perplexity)).filter(x=>x>0);
-  const perpsReg = safeNumberArray(regDocs.map(d => d.perplexity)).filter(x=>x>0);
-  const logAI = perpsAI.map(v => Math.log10(v));
-  const logReg = perpsReg.map(v => Math.log10(v));
-  if (logAI.length || logReg.length) {
+  // --- Perplexity plot (unchanged logic, logs and fallbacks) ---
+  const perpsAI = safeNumberArray(aiDocs.map(d => d.perplexity)).filter(x => x > 0);
+  const perpsReg = safeNumberArray(regDocs.map(d => d.perplexity)).filter(x => x > 0);
+    // --- Per-document perplexity histogram (log10 scale) with mean lines & stronger fills ---
+  // perpsAI and perpsReg are arrays of positive perplexity values (linear scale).
+  const safePerpsAI = perpsAI.map(Number).filter(v => Number.isFinite(v) && v > 0);
+  const safePerpsReg = perpsReg.map(Number).filter(v => Number.isFinite(v) && v > 0);
+
+  // convert to log10 for plotting (x axis is log10(perplexity))
+  const logAIvals = safePerpsAI.map(v => Math.log10(v));
+  const logRegvals = safePerpsReg.map(v => Math.log10(v));
+
+  if (logAIvals.length || logRegvals.length) {
     const nbins = 30;
-    const tAI = {
-      x: logAI,
-      histnorm: 'probability',
-      name: `AI (n=${logAI.length})`,
+
+    const pTraceAI = {
+      x: logAIvals,
+      histnorm: 'probability density',    // density so areas are comparable
+      name: `AI (n=${logAIvals.length})`,
       type: 'histogram',
       nbinsx: nbins,
       marker: { color: COLOR_AI },
-      opacity: 0.85,
-      hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+      opacity: 0.8,
+      hovertemplate: 'log10(perplexity) = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
     };
-    const tReg = {
-      x: logReg,
-      histnorm: 'probability',
-      name: `Regular (n=${logReg.length})`,
+
+    const pTraceReg = {
+      x: logRegvals,
+      histnorm: 'probability density',
+      name: `Regular (n=${logRegvals.length})`,
       type: 'histogram',
       nbinsx: nbins,
       marker: { color: COLOR_REG },
-      opacity: 0.65,
-      hovertemplate: 'x = %{x}, y = %{y}<extra></extra>'
+      opacity: 0.8,
+      hovertemplate: 'log10(perplexity) = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
     };
-    const layout = { title: 'Per-document perplexity (log10 scale; bars = proportion)', xaxis:{title:'log10(perplexity)'}, yaxis:{title:'Proportion'}, barmode:'overlay', margin:{l:60,t:40,b:60} };
-    Plotly.react('perp_dist', [tAI,tReg], layout, {displayModeBar:false, responsive:true});
+
+    // compute mean positions on the log10 scale (so vertical lines align with histogram x)
+    const meanLog = arr => (arr.length ? arr.reduce((s,v) => s+v, 0) / arr.length : NaN);
+    const meanLogAI = meanLog(logAIvals);
+    const meanLogReg = meanLog(logRegvals);
+
+    const layoutPerp = {
+      title: 'Per-document perplexity (log10 scale) — density (area = 1)',
+      xaxis: { title: 'log10(perplexity)', automargin: true },
+      yaxis: { title: 'Density', automargin: true },
+      barmode: 'overlay',
+      margin: { l: 60, t: 40, b: 60 },
+      shapes: [
+        ...(Number.isFinite(meanLogAI) ? [{
+          type: 'line',
+          x0: meanLogAI, x1: meanLogAI,
+          y0: 0, y1: 1,
+          yref: 'paper',
+          xref: 'x',
+          line: { color: COLOR_AI, width: 2, dash: 'dot' }
+        }] : []),
+        ...(Number.isFinite(meanLogReg) ? [{
+          type: 'line',
+          x0: meanLogReg, x1: meanLogReg,
+          y0: 0, y1: 1,
+          yref: 'paper',
+          xref: 'x',
+          line: { color: COLOR_REG, width: 2, dash: 'dot' }
+        }] : [])
+      ]
+    };
+
+    Plotly.react('perp_dist', [pTraceAI, pTraceReg], layoutPerp, { displayModeBar: false, responsive: true });
+
   } else {
     document.getElementById('perp_dist').innerHTML = '<div style="padding:12px;color:#666">No valid perplexity values found.</div>';
   }
 
-  // MATTR: prefer token sequences CSV; otherwise fall back to ttr column
-  let mattrAI = [], mattrReg = [];
-  if (perdocTokensCsvText) {
-    const mattrMap = computeMATTRsFromPerdocTokensCSV(perdocTokensCsvText, DEFAULT_MATTR_WINDOW);
-    // map filenames from docs to MATTR values; if a file not present in docs, still include it
-    const filenames = Object.keys(mattrMap);
-    // build arrays by corpus: try match to docs list, else rely on naming convention "AI"/"Regular" in filename or in a companion doc map
-    // Create a filename->corpus map from parsed docs if available
-    const fileToCorpus = {};
-    for (const d of docs) if (d.filename) fileToCorpus[String(d.filename)] = d.corpus;
-    // if docs array empty, infer corpus from filename prefix 'AI' or 'Regular' (not ideal)
-    for (const fn of filenames) {
-      const info = mattrMap[fn];
-      const corpus = fileToCorpus[fn] || (String(fn).toLowerCase().includes('ai') ? 'AI' : (String(fn).toLowerCase().includes('regular') ? 'Regular' : null));
-      if (!corpus) continue;
-      if (corpus === 'AI') mattrAI.push(Number(info.mattr));
-      else if (corpus === 'Regular') mattrReg.push(Number(info.mattr));
-    }
-    // also include docs present in the perdoc CSV that didn't appear in tokens CSV (ignore)
-    // If still empty, fallback below
+
+  // --- Build an index for filename -> corpus from parsed perdoc CSV (normalized) ---
+  function normalizeName(n) {
+    return String(n || '').trim().toLowerCase().replace(/^\/+|\\+|[:?*"<>|]/g, '').replace(/\.[a-z0-9]{1,6}$/i, '');
+  }
+  const fileToCorpus = {};
+  for (const d of docs) {
+    const key = normalizeName(d.filename).split(/[\/\\]/).slice(-1)[0];
+    if (key) fileToCorpus[key] = d.corpus || fileToCorpus[key] || null;
   }
 
-  // Fallback: if MATTR arrays are empty, use existing doc.ttr column (legacy)
+  // --- Compute MATTR arrays ---
+  let mattrAI = [], mattrReg = [], mattrMap = {};
+
+  if (perdocTokensCsvText) {
+    // compute mapping filename -> {mattr, tokens_count, possibly filename header}
+    try {
+      mattrMap = computeMATTRsFromPerdocTokensCSV(perdocTokensCsvText, DEFAULT_MATTR_WINDOW) || {};
+    } catch (e) {
+      console.warn('Error computing MATTRs from tokens CSV:', e);
+      mattrMap = {};
+    }
+
+    const filenames = Object.keys(mattrMap || {});
+
+    let assignedAI = 0, assignedReg = 0, unassigned = 0;
+
+    for (const fnRaw of filenames) {
+      const info = mattrMap[fnRaw] || {};
+      // prefer corpus field in tokens CSV if present
+      let corpus = (info.corpus || info.corp || info.group || '').toString().trim();
+      if (!corpus) {
+        // try normalized basename match against fileToCorpus
+        const key = normalizeName(fnRaw).split(/[\/\\]/).slice(-1)[0];
+        if (key && fileToCorpus[key]) corpus = fileToCorpus[key];
+        else {
+          // fuzzy match: check if any key is included in fnRaw or vice versa
+          const fk = Object.keys(fileToCorpus).find(k => k && (fnRaw.includes(k) || k.includes(fnRaw) || key && (key.includes(k) || k.includes(key))));
+          if (fk) corpus = fileToCorpus[fk];
+        }
+      }
+
+      // final heuristic: infer from filename text
+      if (!corpus) {
+        const lower = String(info.raw_filename || fnRaw || '').toLowerCase();
+        if (lower.includes('ai') || lower.includes('assist')) corpus = 'AI';
+        else if (lower.includes('reg') || lower.includes('regular') || lower.includes('usatoday') || lower.includes('local') || lower.includes('human')) corpus = 'Regular';
+      }
+
+      if (!corpus) { unassigned++; continue; }
+
+      const mval = Number(info.mattr);
+      if (!Number.isFinite(mval)) { unassigned++; continue; }
+
+      if (String(corpus).toLowerCase() === 'ai') { mattrAI.push(mval); assignedAI++; }
+      else if (String(corpus).toLowerCase() === 'regular') { mattrReg.push(mval); assignedReg++; }
+      else {
+        // if corpus is something else but docs map indicates AI/Regular, prefer that
+        const low = String(corpus).toLowerCase();
+        if (low.includes('ai')) { mattrAI.push(mval); assignedAI++; }
+        else if (low.includes('reg') || low.includes('regular')) { mattrReg.push(mval); assignedReg++; }
+        else { unassigned++; }
+      }
+    }
+
+    console.info(`MATTR mapping (from tokens CSV): assignedAI=${assignedAI}, assignedReg=${assignedReg}, unassigned=${unassigned}, total_token_rows=${filenames.length}`);
+  }
+
+  // --- Fallback to legacy ttr column if arrays empty (keeps corpus-specific docs) ---
   if ((!mattrAI.length && aiDocs.length) || (!mattrReg.length && regDocs.length)) {
     const ttrsAI = safeNumberArray(aiDocs.map(d => d.ttr));
     const ttrsReg = safeNumberArray(regDocs.map(d => d.ttr));
@@ -1116,61 +1238,96 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
     if (!mattrReg.length) mattrReg = ttrsReg;
   }
 
-  // final safety: if still empty, show message
+  // If still nothing, report and exit
   if ((!mattrAI.length) && (!mattrReg.length)) {
     document.getElementById('ttr_dist').innerHTML = '<div style="padding:12px;color:#666">No MATTR / TTR values available (provide perdoc_tokens.csv or ttr column).</div>';
     return;
   }
+    // --- Render MATTR/TTR distribution with density normalization + mean lines (no captions) ---
+  const avgAI = mattrAI.length ? (mattrAI.reduce((a,b)=>a+b,0)/mattrAI.length) : NaN;
+  const avgReg = mattrReg.length ? (mattrReg.reduce((a,b)=>a+b,0)/mattrReg.length) : NaN;
 
-  // Render MATTR/TTR distribution (histogram of MATTR values; bins between 0..1)
-  const nbinsM = 30;
+  const safeAI = mattrAI.map(Number).filter(v => Number.isFinite(v));
+  const safeReg = mattrReg.map(Number).filter(v => Number.isFinite(v));
+
+  const nbinsM = 40;
+
   const traceAI = {
-    x: mattrAI,
-    histnorm: 'probability',
-    name: `AI (n=${mattrAI.length})`,
+    x: safeAI,
+    histnorm: 'probability density',
+    name: `AI (n=${safeAI.length})`,
     type: 'histogram',
     nbinsx: nbinsM,
     marker: { color: COLOR_AI },
-    opacity: 0.85,
-    hovertemplate: 'x = %{x:.3f}, y = %{y}<extra></extra>'
+    opacity: 0.8,   // stronger fill
+    hovertemplate: 'MATTR = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
   };
   const traceReg = {
-    x: mattrReg,
-    histnorm: 'probability',
-    name: `Regular (n=${mattrReg.length})`,
+    x: safeReg,
+    histnorm: 'probability density',
+    name: `Regular (n=${safeReg.length})`,
     type: 'histogram',
     nbinsx: nbinsM,
     marker: { color: COLOR_REG },
-    opacity: 0.65,
-    hovertemplate: 'x = %{x:.3f}, y = %{y}<extra></extra>'
+    opacity: 0.8,   // stronger fill
+    hovertemplate: 'MATTR = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
   };
 
   const layoutM = {
-    title: `Per-document MATTR (window=${DEFAULT_MATTR_WINDOW}) — bars = proportion`,
-    xaxis: { title: 'MATTR (0–1)', range: [0, 1] },
-    yaxis: { title: 'Proportion' },
+    title: `Per-document MATTR (window=${DEFAULT_MATTR_WINDOW}) — density (area = 1)`,
+    xaxis: { title: 'MATTR (0–1)', range: [0, 1], automargin: true },
+    yaxis: { title: 'Density', automargin: true },
     barmode: 'overlay',
-    margin: { l: 60, t: 44, b: 60 }
+    margin: { l: 60, t: 44, b: 60 },
+    shapes: [
+      ...(Number.isFinite(avgAI) ? [{
+        type: 'line',
+        x0: avgAI, x1: avgAI,
+        y0: 0, y1: 1,
+        yref: 'paper',
+        xref: 'x',
+        line: { color: COLOR_AI, width: 2, dash: 'dot' }
+      }] : []),
+      ...(Number.isFinite(avgReg) ? [{
+        type: 'line',
+        x0: avgReg, x1: avgReg,
+        y0: 0, y1: 1,
+        yref: 'paper',
+        xref: 'x',
+        line: { color: COLOR_REG, width: 2, dash: 'dot' }
+      }] : [])
+    ]
   };
 
   Plotly.react('ttr_dist', [traceAI, traceReg], layoutM, { displayModeBar: false, responsive: true });
 
-  // Update avg MATTR chart if avg_ttr_chart exists: set average MATTR in summary panel
-  const avgAI = mattrAI.length ? (mattrAI.reduce((a,b)=>a+b,0)/mattrAI.length) : NaN;
-  const avgReg = mattrReg.length ? (mattrReg.reduce((a,b)=>a+b,0)/mattrReg.length) : NaN;
-  // store for corpus-overview cards to read
-    window.avgMattrValues = { AI: avgAI, Regular: avgReg };
-
-  // render a small bar plot replacing avg_ttr_chart
+  // --- Update small Avg MATTR bar plot ---
+  window.avgMattrValues = { AI: avgAI, Regular: avgReg };
   Plotly.react('avg_ttr_chart', [{
     x: ['AI','Regular'],
     y: [isNaN(avgAI)?0:avgAI, isNaN(avgReg)?0:avgReg],
     type: 'bar',
     marker: { color: [COLOR_AI, COLOR_REG] },
-    text: [isNaN(avgAI)?'-':(avgAI.toFixed(4)), isNaN(avgReg)?'-':(avgReg.toFixed(4))],
+    text: [isNaN(avgAI)?'-':avgAI.toFixed(4), isNaN(avgReg)?'-':avgReg.toFixed(4)],
     textposition: 'auto'
   }], { margin:{l:40,t:30,b:40}, yaxis:{title:'Avg MATTR'} }, {displayModeBar:false, responsive:true});
+
+  // --- Update avg MATTR small bar and expose values for other UI pieces ---
+  window.avgMattrValues = { AI: avgAI, Regular: avgReg };
+
+  Plotly.react('avg_ttr_chart', [{
+    x: ['AI', 'Regular'],
+    y: [isNaN(avgAI) ? 0 : avgAI, isNaN(avgReg) ? 0 : avgReg],
+    type: 'bar',
+    marker: { color: [COLOR_AI, COLOR_REG] },
+    text: [isNaN(avgAI) ? '-' : (avgAI.toFixed(4)), isNaN(avgReg) ? '-' : (avgReg.toFixed(4))],
+    textposition: 'auto'
+  }], { margin: { l: 40, t: 30, b: 40 }, yaxis: { title: 'Avg MATTR' } }, { displayModeBar: false, responsive: true });
+
+  // --- Optionally expose mattrMap for debugging (devtools) ---
+  try { window.__mattrMap = mattrMap; } catch (e) { /* ignore */ }
 }
+
 
 async function loadAndRenderPerplexityTTR_safe(){
   try {
@@ -1182,7 +1339,7 @@ async function loadAndRenderPerplexityTTR_safe(){
 
     renderCorporaOverviewFromCSV(summaryText);
 
-    // existing avg perplexity chart code (unchanged)
+    // existing avg perplexity chart code (adjusted margins + automargin)
     if (summaryText) {
       const sParsed = Papa.parse(summaryText, { header:true, skipEmptyLines:true });
       if (sParsed && sParsed.data && sParsed.data.length){
@@ -1192,6 +1349,14 @@ async function loadAndRenderPerplexityTTR_safe(){
         const reg = map['Regular'] || {};
         const avgPerpAI = Number(ai.avg_perplexity || ai.avgPerplexity || ai.avg_perp || NaN);
         const avgPerpReg = Number(reg.avg_perplexity || reg.avgPerplexity || reg.avg_perp || NaN);
+
+        // larger left margin and automargin to avoid overlap between axis title and tick labels
+        const layoutAvgPerp = {
+          margin: { l: 86, t: 30, b: 40, r: 20 }, // increased left margin
+          yaxis: { title: 'Avg perplexity', automargin: true },
+          xaxis: { automargin: true }
+        };
+
         Plotly.react('avg_perplexity_chart', [{
           x: ['AI','Regular'],
           y: [isNaN(avgPerpAI)?0:avgPerpAI, isNaN(avgPerpReg)?0:avgPerpReg],
@@ -1199,7 +1364,7 @@ async function loadAndRenderPerplexityTTR_safe(){
           marker: { color: [COLOR_AI, COLOR_REG] },
           text: [isNaN(avgPerpAI)?'-':(avgPerpAI.toFixed(2)), isNaN(avgPerpReg)?'-':(avgPerpReg.toFixed(2))],
           textposition: 'auto'
-        }], { margin:{l:40,t:30,b:40}, yaxis:{title:'Avg perplexity'} }, {displayModeBar:false, responsive:true});
+        }], layoutAvgPerp, {displayModeBar:false, responsive:true});
       }
     }
 
@@ -1212,6 +1377,7 @@ async function loadAndRenderPerplexityTTR_safe(){
     document.getElementById('ttr_dist').innerHTML = '<div style="color:crimson">Error rendering MATTR plots — see console.</div>';
   }
 }
+
 
 /* ---------- Main loader ---------- */
 async function loadAndRender(){
