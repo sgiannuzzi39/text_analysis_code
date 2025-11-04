@@ -1,146 +1,145 @@
-# Text Analysis Pipeline
+# Text Analysis Paper Coding Pipeline
 
-This project processes two corpora — **AI-Assisted** and **Regular** articles — and produces
-a complete local website with visualizations for frequencies, POS, punctuation, sentence lengths,
-perplexity, and TTR.
+This project compares two sets of articles — **AI-Assisted** and **Regular** — and generates a complete local website with visualizations for word frequencies, part-of-speech (POS) distributions, punctuation, sentence lengths, **perplexity**, and **Moving-Average Type-Token Ratio (MATTR)**.
 
 ---
 
-## Folder structure
-text_analysis_code/
-│
-├── AI_assisted_HTML/ # Saved HTML files to process
-├── output/
-│ ├── AI-Assisted/ # Generated AI-assisted text files
-│ ├── regular_articles/ # Generated regular-article text files
-│ ├── ai_articles_index.csv # Index for AI-assisted files
-│ └── regular_articles_index_cleaned.csv
-│
-└── analysis/
-├── generate_all_csvs.py # Creates frequency, POS, punctuation, sentence-length CSVs
-├── generate_metrics.py # Creates TTR & perplexity metrics + corpus summaries
-├── index.html # Interactive visualization site
-└── README.md # ← you are here
+## How to Run the Pipeline
 
-yaml
-Copy code
+### 1. Process New AI-Assisted HTMLs
 
----
-
-## How to run everything
-
-### 1. Process new AI-assisted HTMLs (optional)
-If you have new manually-saved HTMLs that mention AI assistance:
+If you’ve saved new HTML articles that mention AI assistance, run:
 
 ```bash
 python /Users/sofiagiannuzzi/Desktop/text_analysis_code/convert_saved_ai_htmls_to_index_with_byline.py \
   --in /Users/sofiagiannuzzi/Desktop/text_analysis_code/AI_assisted_HTML \
   --out /Users/sofiagiannuzzi/Desktop/text_analysis_code/output
-This converts HTML files to .txt and updates ai_articles_index.csv.
+```
+This converts HTML files into .txt files and updates ai_articles_index.csv.
 
-2. Generate analysis CSVs
+2. Generate Core Analysis CSVs
 From the analysis folder:
 
-bash
-Copy code
+```bash
 cd /Users/sofiagiannuzzi/Desktop/text_analysis_code/analysis
 python3 generate_all_csvs.py
+```
 This script:
 
-Reads all .txt files in output/AI-Assisted and output/regular_articles
+Reads all .txt files in output/AI-Assisted/ and output/regular_articles/
 
-Produces:
+Produces the following CSVs:
 
-ai_freqs.csv
-
-reg_freqs.csv
-
-corpora_word_comparison.csv
-
-pos_compare.csv
-
-punctuation_compare.csv
-
-sentence_length_stats.csv
-
-sentence_length_distribution.csv
-
-3. Compute Perplexity and TTR metrics
-Run:
-
-bash
-Copy code
-python3 /Users/sofiagiannuzzi/Desktop/text_analysis_code/analysis/generate_metrics.py
-This script:
-
-Computes per-document Type-Token Ratio (TTR) and perplexity
-
-Averages results across documents (so corpora sizes don’t bias results)
-
-Produces:
-
-perplexity_ttr_perdoc.csv
-
-perplexity_ttr_summary.csv
-
-4. Launch the visualization site
-Still inside the analysis folder, start a simple local server:
-
-bash
-Copy code
-python3 -m http.server 8000
-Then open your browser to:
-
-http://localhost:8000/
-
-You’ll see:
-
-Clean corpora overview cards (files, tokens, vocab, publications, avg TTR & perplexity)
-
-Word frequency clouds and bar charts (excludes noise words)
-
-POS distributions
-
-Punctuation usage (focus on em dashes)
-
-Sentence-length charts
-
-Perplexity & TTR histograms
-
-5. Regenerating data
-Whenever you add or change text files:
-
-Re-run:
-
-bash
-Copy code
-python3 generate_all_csvs.py
-Then:
-
-bash
-Copy code
-python3 generate_metrics.py
-Reload your browser (Shift + Refresh).
-
-🧩 Dependencies
-Make sure your virtual environment includes:
-
-bash
-Copy code
-pip install beautifulsoup4 python-dateutil nltk plotly papaparse
-For POS tagging, NLTK will auto-download models as needed.
-
-🗂 Output overview
-File	Purpose
+File	Description
 ai_freqs.csv	Word frequencies for AI corpus
 reg_freqs.csv	Word frequencies for Regular corpus
 corpora_word_comparison.csv	Combined token frequency comparison
-pos_compare.csv	POS tag comparison (counts and proportions)
+pos_compare.csv	POS tag comparison (counts & proportions)
 punctuation_compare.csv	Punctuation usage comparison
 sentence_length_stats.csv	Mean/median sentence lengths
-sentence_length_distribution.csv	Sentence length histogram bins
-perplexity_ttr_perdoc.csv	Per-document perplexity & TTR
+sentence_length_distribution.csv	Sentence-length histogram bins
+
+3. Compute Perplexity and MATTR Metrics
+To calculate document-level lexical diversity and perplexity, run:
+
+```bash
+python3 /Users/sofiagiannuzzi/Desktop/text_analysis_code/analysis/generate_metrics.py
+```
+This script:
+
+Computes per-document Moving-Average Type-Token Ratio (MATTR) and perplexity
+
+Averages results across documents (reducing corpus-size bias)
+
+Produces:
+
+File	Description
+perplexity_ttr_perdoc.csv	Per-document perplexity and diversity metrics
 perplexity_ttr_summary.csv	Summary metrics for both corpora
+
+4. (Optional) Compute Full Per-Document MATTR and Examples
+For richer statistics (sentence length, punctuation density, and MATTR examples):
+
+```bash
+python3 /Users/sofiagiannuzzi/Desktop/text_analysis_code/analysis/analyze_all_with_index.py
+```
+This script:
+
+Recursively scans both corpora (including subfolders)
+
+Builds perdoc_tokens.csv (tokenized text per document)
+
+Computes MATTR (window size = 50 by default)
+
+Computes per-document punctuation and average sentence length
+
+Merges perplexity, MATTR, and stats into perdoc_summary.csv
+
+Exports representative examples (perdoc_examples.md) showing low/high/median MATTR & perplexity
+
+5. Launch the Visualization Site
+From the analysis folder, start a local web server:
+
+```bash
+python3 -m http.server 8000
+```
+Then open your browser to:
+
+ http://localhost:8000/
+
+You’ll see interactive visualizations for:
+
+Corpus summaries (files, tokens, vocab, publications, avg MATTR & perplexity)
+
+Word frequencies (top tokens, filtered for readability)
+
+POS distributions
+
+Punctuation usage (e.g., em dash rates per 1,000 tokens)
+
+Sentence length distributions
+
+Per-document perplexity & MATTR histograms
+
+6. Regenerate Data When Files Change
+If you add or edit .txt files, re-run:
+
+```bash
+python3 generate_all_csvs.py
+python3 generate_metrics.py
+```
+Then refresh the website (Shift + Refresh) to update the visuals.
+
+About MATTR
+MATTR (Moving-Average Type-Token Ratio) measures lexical diversity in a way that corrects for text length.
+
+Instead of computing unique words ÷ total words (TTR), MATTR slides a window (default = 50 tokens) through the text, calculating average TTR across all windows.
+
+This makes comparisons between corpora of unequal size (like AI vs. Regular) much more reliable.
+
+Dependencies
+Install all required packages:
+
+```bash
+pip install beautifulsoup4 python-dateutil nltk plotly papaparse pandas langdetect
+```
+NLTK will automatically download required models for POS tagging if needed.
+
+Output Overview
+File	Purpose
+ai_freqs.csv	Word frequencies (AI corpus)
+reg_freqs.csv	Word frequencies (Regular corpus)
+corpora_word_comparison.csv	Combined token frequency comparison
+pos_compare.csv	POS tag comparison
+punctuation_compare.csv	Punctuation usage comparison
+sentence_length_stats.csv	Mean & median sentence lengths
+sentence_length_distribution.csv	Sentence-length bins
+perdoc_tokens.csv	Tokenized text used for MATTR calculation
+perdoc_mattr.csv	Per-document MATTR values
+perplexity_ttr_perdoc.csv	Per-document perplexity (legacy)
+perplexity_ttr_summary.csv	Summary of perplexity & diversity
+perdoc_summary.csv	Combined MATTR, perplexity, and sentence stats
+perdoc_examples.md	Sample excerpts showing extreme and median cases
 
 Author: Sofia Giannuzzi
 Last updated: November 2025
