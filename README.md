@@ -1,6 +1,6 @@
 # Text Analysis Paper Coding Pipeline
 
-This project compares two sets of articles — **AI-Assisted** and **Regular** — and generates a complete local website with visualizations for word frequencies, part-of-speech (POS) distributions, punctuation, sentence lengths, **perplexity**, and **Moving-Average Type-Token Ratio (MATTR)**.
+This project compares two sets of articles — AI-Assisted and Regular — and generates a complete local website with visualizations for word frequencies, part-of-speech (POS) distributions, punctuation, sentence lengths, perplexity, and Moving-Average Type-Token Ratio (MATTR).
 
 ---
 
@@ -151,4 +151,5 @@ NLTK will automatically download required models for POS tagging if needed.
 
 
 Author: Sofia Giannuzzi
+
 Last updated: November 2025
