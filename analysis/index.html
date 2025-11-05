@@ -207,7 +207,7 @@
     </div>
 
     <div id="reg_corpus_card" class="corpus-card" aria-live="polite">
-      <div style="color:#666">Loading Regular corpus…</div>
+      <div style="color:#666">Loading Reference corpus…</div>
     </div>
   </div>
 </div>
@@ -242,12 +242,12 @@
 
 <div class="layout" style="margin-top:12px">
   <div class="panel">
-    <div class="section-title">Top 10 words — AI-Assisted</div>
+    <div class="section-title">Top 10 words — AI-Assisted Articles</div>
     <div id="ai_top_bar" style="height:320px"></div>
   </div>
 
   <div class="panel">
-    <div class="section-title">Top 10 words — Regular Articles</div>
+    <div class="section-title">Top 10 words — Reference Articles</div>
     <div id="reg_top_bar" style="height:320px"></div>
   </div>
 
@@ -582,7 +582,7 @@ async function renderCorporaOverviewFromCSV(csvText) {
     aiAvgMattr = avgFor(groupMap.AI);
     regAvgMattr = avgFor(groupMap.Regular);
 
-    console.info(`MATTR results: AI docs=${groupMap.AI.length}, Regular docs=${groupMap.Regular.length}, AI MATTR=${aiAvgMattr}, Regular MATTR=${regAvgMattr}`);
+    console.info(`MATTR results: AI docs=${groupMap.AI.length}, Reference docs=${groupMap.Regular.length}, AI MATTR=${aiAvgMattr}, Reference MATTR=${regAvgMattr}`);
   } else {
     // No usable per-doc file found
     sourceInfo = 'per-doc token CSV not found; MATTR unavailable. Place perdoc_tokens.csv in the served folder.';
@@ -591,7 +591,7 @@ async function renderCorporaOverviewFromCSV(csvText) {
 
   // Inject HTML with sourceInfo so user sees what happened
   aiMount.innerHTML = buildCorpusCardHTML('AI', rows['AI'], aiAvgMattr, sourceInfo);
-  regMount.innerHTML = buildCorpusCardHTML('Regular', rows['Regular'], regAvgMattr, sourceInfo);
+  regMount.innerHTML = buildCorpusCardHTML('Reference', rows['Regular'], regAvgMattr, sourceInfo);
 
   // Attach toggles as before
   document.querySelectorAll('.pub-toggle').forEach(btn => {
@@ -953,7 +953,7 @@ function renderPunctuationCSV(csvText){
   const colorsReg = labels.map(l => (l === 'emdash' || l === '—' ? COLOR_REG : COLOR_REG));
 
   const tAI = { x: labels, y: aiVals, name: 'AI (per 1k)', type:'bar', marker:{color:colorsAI}, hovertemplate: '%{x}<br>AI: %{y:.3f} per 1k<extra></extra>' };
-  const tReg = { x: labels, y: regVals, name: 'Regular (per 1k)', type:'bar', marker:{color:colorsReg}, hovertemplate: '%{x}<br>Regular: %{y:.3f} per 1k<extra></extra>' };
+  const tReg = { x: labels, y: regVals, name: 'Reference (per 1k)', type:'bar', marker:{color:colorsReg}, hovertemplate: '%{x}<br>Reference: %{y:.3f} per 1k<extra></extra>' };
 
   Plotly.newPlot(mount, [tAI, tReg], {
     barmode:'group',
@@ -988,7 +988,7 @@ function renderPOSRows(posRows){
 
   Plotly.newPlot('pos_grouped_plot', [
     { x: labels, y: aiCounts, name: 'AI', type: 'bar', marker: { color: COLOR_AI } },
-    { x: labels, y: regCounts, name: 'Regular', type: 'bar', marker: { color: COLOR_REG } }
+    { x: labels, y: regCounts, name: 'Reference', type: 'bar', marker: { color: COLOR_REG } }
   ], layoutCounts, { displayModeBar: false, responsive: true });
 
   // layout for proportion (%) plot (keeps existing y-axis title)
@@ -1001,7 +1001,7 @@ function renderPOSRows(posRows){
 
   Plotly.newPlot('pos_diff_plot', [
     { x: labels, y: aiProp, name: 'AI (%)', type: 'bar', marker: { color: COLOR_AI } },
-    { x: labels, y: regProp, name: 'Regular (%)', type: 'bar', marker: { color: COLOR_REG } }
+    { x: labels, y: regProp, name: 'Reference (%)', type: 'bar', marker: { color: COLOR_REG } }
   ], layoutProp, { displayModeBar: false, responsive: true });
 }
 
@@ -1017,7 +1017,7 @@ function renderSentenceDistribution(csvText){
     reg: Number(r.reg_per_1k_sentences || r.reg_per1k || 0)
   }));
   const labels = rows.map(r=>r.bin), ai = rows.map(r=>r.ai), reg = rows.map(r=>r.reg);
-  Plotly.react('sent_len_dist', [{x:labels,y:ai,name:'AI',type:'bar',marker:{color:COLOR_AI}},{x:labels,y:reg,name:'Regular',type:'bar',marker:{color:COLOR_REG}}], {barmode:'group', margin:{l:60,t:40,b:120}, xaxis:{tickangle:-45}}, {displayModeBar:false, responsive:true});
+  Plotly.react('sent_len_dist', [{x:labels,y:ai,name:'AI',type:'bar',marker:{color:COLOR_AI}},{x:labels,y:reg,name:'Reference',type:'bar',marker:{color:COLOR_REG}}], {barmode:'group', margin:{l:60,t:40,b:120}, xaxis:{tickangle:-45}}, {displayModeBar:false, responsive:true});
 }
 function renderSentenceStats(csvText){
   const mount = document.getElementById('sent_len_stats');
@@ -1044,7 +1044,7 @@ function renderSentenceStats(csvText){
     return;
   }
 
-  let html = '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px">Metric</th><th style="text-align:right;padding:6px">AI</th><th style="text-align:right;padding:6px">Regular</th></tr></thead><tbody>';
+  let html = '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px">Metric</th><th style="text-align:right;padding:6px">AI</th><th style="text-align:right;padding:6px">Reference</th></tr></thead><tbody>';
   rows.forEach(r => {
     const metric = r.metric || Object.values(r)[0] || '';
     const ai = Number(r.ai || r.ai_value || 0);
@@ -1117,7 +1117,7 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
     const pTraceReg = {
       x: logRegvals,
       histnorm: 'probability density',
-      name: `Regular (n=${logRegvals.length})`,
+      name: `Reference (n=1194)`,
       type: 'histogram',
       nbinsx: nbins,
       marker: { color: COLOR_REG },
@@ -1131,7 +1131,7 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
     const meanLogReg = meanLog(logRegvals);
 
     const layoutPerp = {
-      title: 'Per-document perplexity (log10 scale) — density (area = 1)',
+      title: 'Per-document perplexity (log10 scale)',
       xaxis: { title: 'log10(perplexity)', automargin: true },
       yaxis: { title: 'Density', automargin: true },
       barmode: 'overlay',
@@ -1265,7 +1265,7 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
   const traceReg = {
     x: safeReg,
     histnorm: 'probability density',
-    name: `Regular (n=${safeReg.length})`,
+    name: `Reference (n=${safeReg.length})`,
     type: 'histogram',
     nbinsx: nbinsM,
     marker: { color: COLOR_REG },
@@ -1274,7 +1274,7 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
   };
 
   const layoutM = {
-    title: `Per-document MATTR (window=${DEFAULT_MATTR_WINDOW}) — density (area = 1)`,
+    title: `Per-document MATTR (window=${DEFAULT_MATTR_WINDOW})`,
     xaxis: { title: 'MATTR (0–1)', range: [0, 1], automargin: true },
     yaxis: { title: 'Density', automargin: true },
     barmode: 'overlay',
@@ -1304,7 +1304,7 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
   // --- Update small Avg MATTR bar plot ---
   window.avgMattrValues = { AI: avgAI, Regular: avgReg };
   Plotly.react('avg_ttr_chart', [{
-    x: ['AI','Regular'],
+    x: ['AI','Reference'],
     y: [isNaN(avgAI)?0:avgAI, isNaN(avgReg)?0:avgReg],
     type: 'bar',
     marker: { color: [COLOR_AI, COLOR_REG] },
@@ -1316,7 +1316,7 @@ async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText
   window.avgMattrValues = { AI: avgAI, Regular: avgReg };
 
   Plotly.react('avg_ttr_chart', [{
-    x: ['AI', 'Regular'],
+    x: ['AI', 'Reference'],
     y: [isNaN(avgAI) ? 0 : avgAI, isNaN(avgReg) ? 0 : avgReg],
     type: 'bar',
     marker: { color: [COLOR_AI, COLOR_REG] },
@@ -1358,7 +1358,7 @@ async function loadAndRenderPerplexityTTR_safe(){
         };
 
         Plotly.react('avg_perplexity_chart', [{
-          x: ['AI','Regular'],
+          x: ['AI','Reference'],
           y: [isNaN(avgPerpAI)?0:avgPerpAI, isNaN(avgPerpReg)?0:avgPerpReg],
           type: 'bar',
           marker: { color: [COLOR_AI, COLOR_REG] },
@@ -1394,7 +1394,7 @@ async function loadAndRender(){
     regCounter = parseTwoCol(regText);
     const totAI = Object.values(aiCounter).reduce((s,v)=>s+v,0);
     const totReg = Object.values(regCounter).reduce((s,v)=>s+v,0);
-    noteEl.textContent = `Loaded ai_freqs.csv & reg_freqs.csv — AI tokens: ${fmt(totAI)}, Regular tokens: ${fmt(totReg)}`;
+    noteEl.textContent = `Loaded ai_freqs.csv & reg_freqs.csv — AI tokens: ${fmt(totAI)}, Reference tokens: ${fmt(totReg)}`;
   } else if (cmpText) {
     const parsed = Papa.parse(cmpText, { header:true, skipEmptyLines:true });
     const a = {}, r = {};
@@ -1414,7 +1414,7 @@ async function loadAndRender(){
   // request a larger candidate set (20 or 30) to allow exclusions to be removed,
   // but render exactly 10 visible bars
   renderTopBar('ai_top_bar', topNFromCounter(aiCounter, 30), 'Top 10 — AI-Assisted', 10);
-  renderTopBar('reg_top_bar', topNFromCounter(regCounter, 30), 'Top 10 — Regular', 10);
+  renderTopBar('reg_top_bar', topNFromCounter(regCounter, 30), 'Top 10 — Reference', 10);
 }
 
   if (posText) {
