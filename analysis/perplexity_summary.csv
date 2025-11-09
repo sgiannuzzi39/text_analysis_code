@@ -1,3 +1,0 @@
-corpus,n_files,total_tokens,vocab_size,avg_ttr,avg_perplexity,num_publications,publications_list
-AI,139,33700,6066,0.711595,2246.061765,6,The Patriot Ledger; Cape Cod Times; Wicked Local; MetroWest Daily News; Milford Daily News; The Enterprise
-Regular,1196,570156,31368,0.643870,5406.952203,14,Cape Cod Times; USA Today; The Patriot Ledger; The Herald News; Wicked Local; MetroWest Daily News; SouthCoast Today; The Enterprise; The Providence Journal; Worcester Telegram & Gazette; Milford Daily News; The Fayetteville Observer; Taunton Daily Gazette; Local Paper
