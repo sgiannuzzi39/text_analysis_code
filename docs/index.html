@@ -295,15 +295,65 @@
 <script>
 /* ---------- Utilities ---------- */
 const noteEl = document.getElementById('note');
+// ---------- Robust fetchText (handles GitHub Pages repo/user sites, tries docs/ etc.) ----------
 async function fetchText(url){
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    return await r.text();
-  } catch(e) {
-    return null;
+  // Normalize incoming url (strip leading "./" since we will add prefixes)
+  const clean = String(url || '').replace(/^\.\//, '');
+
+  // derive the site base path, for repo pages this is usually "/<repo>/" and for user pages "/"
+  // window.location.pathname may be "/repo-name/" or "/repo-name/index.html" etc.
+  let pathname = window.location.pathname || '/';
+  // If pathname ends with a file, remove the file component
+  pathname = pathname.replace(/\/[^\/]*$/, '/');
+
+  // Build candidate URLs to try (order matters)
+  const candidates = [
+    // Try relative to current document (root relative and dot-relative)
+    `${clean}`,
+    `./${clean}`,
+    // try docs/ relative to current document
+    `docs/${clean}`,
+    `./docs/${clean}`,
+    // try absolute using origin + pathname (covers repo pages where base is /repo-name/)
+    `${window.location.origin}${pathname}${clean}`,
+    `${window.location.origin}${pathname}./${clean}`,
+    `${window.location.origin}${pathname}docs/${clean}`,
+    `${window.location.origin}${pathname}./docs/${clean}`,
+    // also try trimming trailing slash of pathname just in case
+    `${window.location.origin}${pathname.replace(/\/$/,'')}/${clean}`,
+    `${window.location.origin}/${clean}`,               // origin-root fallback
+    `${window.location.origin}/docs/${clean}`           // origin-root docs fallback
+  ];
+
+  // De-duplicate while preserving order
+  const seen = new Set();
+  const uniq = [];
+  for (const c of candidates) {
+    if (!c || seen.has(c)) continue;
+    seen.add(c);
+    uniq.push(c);
   }
+
+  // Try each candidate until one returns OK
+  for (const attempt of uniq) {
+    try {
+      const r = await fetch(attempt, {cache: "no-store"});
+      if (r && r.ok) {
+        console.info(`fetchText: FOUND "${clean}" at -> ${attempt}`);
+        return await r.text();
+      } else {
+        console.info(`fetchText: "${attempt}" not found (status: ${r ? r.status : 'no response'})`);
+      }
+    } catch (err) {
+      console.info(`fetchText: error fetching "${attempt}" — ${err && err.message ? err.message : err}`);
+    }
+  }
+
+  // nothing worked
+  console.warn(`fetchText: failed to locate "${clean}" (tried ${uniq.length} locations)`);
+  return null;
 }
+
 function fmt(n){ return (n===null||n===undefined||n==="") ? "-" : new Intl.NumberFormat().format(Number(n)); }
 
 /* ---------- Filenames ---------- */
