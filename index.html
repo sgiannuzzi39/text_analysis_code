@@ -295,29 +295,51 @@
 <script>
 /* ---------- Utilities ---------- */
 const noteEl = document.getElementById('note');
+// ---------- Robust fetchText (tries multiple candidate base paths) ----------
 async function fetchText(url){
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    return await r.text();
-  } catch(e) {
-    return null;
+  // candidate prefixes to try (order matters: prefer root first)
+  const prefixes = [
+    '',            // repo root (e.g. index.html and CSVs together)
+    './',          // current directory
+    'analysis/',   // common when your site files are in analysis/
+    './analysis/',
+    'docs/',       // common for GitHub Pages 'docs' folder
+    './docs/'
+  ];
+
+  for (const p of prefixes) {
+    const attempt = p + url;
+    try {
+      const r = await fetch(attempt);
+      if (r && r.ok) {
+        console.info(`fetchText: found ${url} at "${attempt}"`);
+        return await r.text();
+      } else {
+        // log 404s lightly for debugging (comment out if noisy)
+        console.info(`fetchText: "${attempt}" not found (status: ${r ? r.status : 'no response'})`);
+      }
+    } catch (e) {
+      // network or CORS or other errors — continue to next prefix
+      console.info(`fetchText: error fetching "${attempt}" — ${e && e.message ? e.message : e}`);
+    }
   }
+  return null;
 }
+
 function fmt(n){ return (n===null||n===undefined||n==="") ? "-" : new Intl.NumberFormat().format(Number(n)); }
 
 /* ---------- Filenames ---------- */
-const AI_CSV = 'docs/ai_freqs.csv';
-const REG_CSV = 'docs.reg_freqs.csv';
-const COMPARE_CSV = 'docs/corpora_word_comparison.csv';
-const POS_CSV = 'docs/pos_compare.csv';
-const PUNCT_CSV = 'docs.punctuation_compare.csv';
-const PERP_SUMMARY_CSV = 'docs/perplexity_summary.csv';
-const PERP_PERDOC_CSV = 'docs/perplexity_perdoc.csv';
-const SENT_DIST_CSV = 'docs/sentence_length_distribution.csv';
-const SENT_STATS_CSV = 'docs.sentence_length_stats.csv';
+const AI_CSV = 'ai_freqs.csv';
+const REG_CSV = 'reg_freqs.csv';
+const COMPARE_CSV = 'corpora_word_comparison.csv';
+const POS_CSV = 'pos_compare.csv';
+const PUNCT_CSV = 'punctuation_compare.csv';
+const PERP_SUMMARY_CSV = 'perplexity_summary.csv';
+const PERP_PERDOC_CSV = 'perplexity_perdoc.csv';
+const SENT_DIST_CSV = 'sentence_length_distribution.csv';
+const SENT_STATS_CSV = 'sentence_length_stats.csv';
 
-const PERDOC_TOKENS_CSV = 'docs/perdoc_tokens.csv'; // NEW: optional file with token sequences per document
+const PERDOC_TOKENS_CSV = 'perdoc_tokens.csv'; // NEW: optional file with token sequences per document
 const DEFAULT_MATTR_WINDOW = 50; 
 
 /* === Color settings (pulled from CSS variables so change once in :root above) === */
