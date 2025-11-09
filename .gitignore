@@ -10,3 +10,4 @@ output/
 .ipynb_checkpoints/
 EOF
 venv/
+venv/
