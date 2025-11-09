@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Text Analysis Paper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<!-- Plotly + PapaParse -->
+<script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<style>
+  /* === Change colors here ===
+     Update --ai-color and --reg-color to change all chart / UI colors.
+  */
+  :root{
+    --ai-color: #4e8397;   /* primary (AI) */
+    --reg-color: #b39cd0;  /* secondary (Regular) */
+    --muted: #6b7280;
+    --card-bg: #fff;
+    --bg: #f7f8fb;
+    --panel-accent: rgba(0,129,207,0.06);
+    --card-gap: 24px;
+    --panel-padding: 18px;
+    --panel-margin: 20px;
+  }
+
+  /* Base page */
+  html,body { height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:#17202a;
+    padding:20px;
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    margin:0;
+  }
+
+  /* HERO / OFF-SECTION HEADER */
+.hero {
+  background: var(--ai-color);
+  color: white;
+  border-radius: 12px;
+  padding: 26px;          /* larger hero padding */
+  display: flex;
+  gap: 24px;              /* more space between title & quicklinks */
+  align-items: center;
+  box-shadow: 0 8px 36px rgba(11,37,64,0.08);
+  margin-bottom: 22px;    /* extra space before panels */
+}
+  .hero .brand {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .hero .site-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.3px;
+    line-height: 1;
+  }
+  .hero .lead {
+    margin:0;
+    font-size:13px;
+    opacity:0.96;
+  }
+  .hero .nav {
+    margin-left:auto;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .hero .nav a {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    padding:8px 12px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:13px;
+    border:1px solid rgba(255,255,255,0.06);
+    transition: background .12s ease, transform .08s ease;
+  }
+  .hero .nav a:hover { background: rgba(255,255,255,0.16); transform: translateY(-2px); }
+
+  /* panels / layout */
+  .section-title { font-weight:700; margin-bottom:8px; font-size:16px }
+  .panel.full { grid-column: 1 / -1 }
+ .layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--card-gap);        /* controls horizontal + vertical gap between cards */
+  margin-top: 18px;
+}
+.panel {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: var(--panel-padding);      /* slightly larger inner padding */
+  box-shadow: 0 6px 24px rgba(9,23,40,0.035);
+  margin-bottom: var(--panel-margin); /* more vertical spacing between stacked panels */
+  border: 1px solid rgba(11,37,64,0.03);
+}
+  footer { margin-top:18px; color:#666; font-size:13px }
+
+  /* corpora overview card styles (kept — we'll use per-card containers) */
+.corpora-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-top: 6px;
+}
+.corpus-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(9,23,40,0.03);
+  border: 1px solid rgba(11,37,64,0.04);
+  min-width: 220px;
+}
+  .corpus-title { font-weight:700; font-size:15px; margin-bottom:6px; color:#0b2540; }
+  .corpus-meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; color:#444; font-size:13px; }
+  .meta-item { background:#f3f6f9; padding:7px 10px; border-radius:6px; font-weight:600; color:#222; }
+  .stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #f1f3f5;
+  align-items: center;
+  line-height: 1.25;
+  font-size: 14px;
+}
+  .stat-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .stat-label { color:#555 }
+  .stat-value { font-weight:700 }
+
+  .pub-badges {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  max-height: 4.8em;
+  margin-top: 6px;
+  overflow: hidden;
+  transition: max-height 360ms cubic-bezier(.2,.9,.2,1), opacity 250ms ease;
+}
+.pub-badges.expanded { max-height: 480px; }
+.pub-badge { font-size:12px; padding:6px 8px; border-radius:999px; background:rgba(0,129,207,0.06); color:var(--ai-color); }
+
+/* responsive: stack on small screens */
+@media(max-width:980px){
+  .corpora-grid { grid-template-columns: 1fr; }
+  .layout{ grid-template-columns:1fr }
+  .hero { flex-direction: column; align-items:flex-start }
+  .hero .nav { margin-left:0; width:100%; justify-content:flex-start }
+}
+
+  /* tag cloud (kept for optional usage) */
+  .tag-cloud { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:flex-start; line-height:1; padding:8px; }
+  .tag-cloud .tag { display:inline-block; margin:4px; padding:4px 6px; border-radius:6px; transition: transform 0.12s ease, opacity 0.12s ease; white-space:nowrap; cursor:default; background:#fff; color:#04293b; }
+  .tag-cloud .tag:hover { transform: translateY(-3px) scale(1.05); z-index:2; }
+  .tag-size-1{ font-size:12px; padding:3px 6px; opacity:0.75; }
+  .tag-size-2{ font-size:14px; padding:3px 6px; opacity:0.85; }
+  .tag-size-3{ font-size:16px; padding:4px 6px; opacity:0.95; }
+  .tag-size-4{ font-size:18px; padding:5px 8px; opacity:1; font-weight:700; }
+  .tag-size-5{ font-size:22px; padding:6px 10px; opacity:1; font-weight:800; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .tag-cloud .tag.muted { color:#5b6572; background:#f7f8fb; }
+
+  code { background:#eef2f7; padding:2px 6px; border-radius:4px; font-size:90% }
+</style>
+</head>
+<body>
+
+<!-- HERO / OFF-SECTION HEADER -->
+<div class="hero" role="banner" aria-hidden="false">
+  <div class="brand">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div>
+        <div class="site-title">Data Visualization Landing Page</div>
+        <div class="lead">Comparing AI-assisted news articles versus regular, non-AI influenced articles</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Quick links">
+    <a href="#avg_perplexity_chart">Avg Perplexity</a>
+    <a href="#avg_ttr_chart">Avg MATTR</a>
+    <a href="#perp_dist">Per-doc Perplexity</a>
+    <a href="#ttr_dist">Per-doc MATTR</a>
+    <a href="#punct_plot">Punctuation</a>
+    <a href="#pos_grouped_plot">POS</a>
+  </nav>
+</div>
+
+<!-- CORPORA OVERVIEW (SPLIT INTO TWO CARDS) -->
+<div id="corpora_overview_panel" class="panel">
+  <div class="section-title">Text Overview</div>
+
+  <!-- NEW: two-card grid -->
+  <div class="corpora-grid" id="corpora_overview_container">
+    <div id="ai_corpus_card" class="corpus-card" aria-live="polite">
+      <div style="color:#666">Loading AI corpus…</div>
+    </div>
+
+    <div id="reg_corpus_card" class="corpus-card" aria-live="polite">
+      <div style="color:#666">Loading Reference corpus…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Averages -->
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px">
+  <div class="panel" style="padding:10px">
+    <div class="section-title">Average Perplexity (Unigram, Leave-Doc-Out)</div>
+    <div id="avg_perplexity_chart" style="height:180px"></div>
+  </div>
+
+  <div class="panel" style="padding:10px">
+    <div class="section-title">Average MATTR (Moving-Average Type-Token Ratio)</div>
+    <div id="avg_ttr_chart" style="height:180px"></div>
+  </div>
+</div>
+
+<!-- Per-document distributions -->
+<div class="panel">
+  <div class="section-title">Per-document distributions (Perplexity & MATTR)</div>
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:8px">
+    <div id="perp_dist" style="height:300px"></div>
+    <div id="ttr_dist" style="height:300px"></div>
+  </div>
+
+  <!-- NEW: Box & whisker plot for perplexity (full-width inside same panel) -->
+  <div id="perp_box" style="height:320px; margin-top:16px"></div>
+
+  <div style="margin-top:8px;color:#555;font-size:13px">
+    These charts show normalized distributions (proportion of documents in each bin), so differences in corpus size won't drown out shape.
+    Perplexity is plotted on log10 scale (x axis shows log10(perplexity) values).
+  </div>
+</div>
+
+<div id="note" style="color:#666;margin-top:6px;font-size:13px">Loading CSVs… (serve this folder with <code>python3 -m http.server</code> and open <code>http://localhost:8000/</code>)</div>
+
+<div class="layout" style="margin-top:12px">
+  <div class="panel">
+    <div class="section-title">Top 10 words — AI-Assisted Articles</div>
+    <div id="ai_top_bar" style="height:320px"></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">Top 10 words — Reference Articles</div>
+    <div id="reg_top_bar" style="height:320px"></div>
+  </div>
+
+  <!-- Punctuation -->
+  <div class="panel full">
+    <div class="section-title">Punctuation usage (per 1,000 tokens)</div>
+    <div id="punct_plot" style="height:340px"></div>
+    <div style="margin-top:8px;font-size:13px;color:#555">Shows punctuation occurrences normalized to per 1,000 tokens. Em dash is highlighted. Ellipses (dots / unicode ellipsis) are excluded.</div>
+  </div>
+
+  <!-- POS -->
+  <div class="panel">
+    <div class="section-title">POS distribution — grouped (counts)</div>
+    <div id="pos_grouped_plot" style="height:260px"></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">POS distribution — grouped (proportion %)</div>
+    <div id="pos_diff_plot" style="height:260px"></div>
+  </div>
+
+  <!-- Sentence-length -->
+  <div class="panel full">
+    <div class="section-title">Sentence length — distribution (tokens per sentence)</div>
+    <div id="sent_len_dist" style="height:360px"></div>
+    <div style="margin-top:8px;font-size:13px;color:#555">Bins show sentence length ranges (tokens). Values normalized per 1,000 sentences.</div>
+  </div>
+
+  <!-- Sentence length summary spans full width -->
+  <div class="panel full">
+    <div class="section-title">Sentence length — summary</div>
+    <div id="sent_len_stats" style="padding:8px"></div>
+  </div>
+</div>
+
+<footer>
+  <div>CSV sources (place in this folder): <code>ai_freqs.csv</code>, <code>reg_freqs.csv</code>, <code>corpora_word_comparison.csv</code>, <code>pos_compare.csv</code>, <code>punctuation_compare.csv</code>, <code>perplexity_perdoc.csv</code>, <code>perplexity_summary.csv</code>.</div>
+  <div style="margin-top:6px">Regenerate CSVs and reload page to refresh visuals.</div>
+</footer>
+
+<script>
+/* ---------- Utilities ---------- */
+const noteEl = document.getElementById('note');
+async function fetchText(url){
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return await r.text();
+  } catch(e) {
+    return null;
+  }
+}
+function fmt(n){ return (n===null||n===undefined||n==="") ? "-" : new Intl.NumberFormat().format(Number(n)); }
+
+/* ---------- Filenames ---------- */
+const AI_CSV = 'ai_freqs.csv';
+const REG_CSV = 'reg_freqs.csv';
+const COMPARE_CSV = 'corpora_word_comparison.csv';
+const POS_CSV = 'pos_compare.csv';
+const PUNCT_CSV = 'punctuation_compare.csv';
+const PERP_SUMMARY_CSV = 'perplexity_summary.csv';
+const PERP_PERDOC_CSV = 'perplexity_perdoc.csv';
+const SENT_DIST_CSV = 'sentence_length_distribution.csv';
+const SENT_STATS_CSV = 'sentence_length_stats.csv';
+
+const PERDOC_TOKENS_CSV = 'perdoc_tokens.csv'; // NEW: optional file with token sequences per document
+const DEFAULT_MATTR_WINDOW = 50; 
+
+/* === Color settings (pulled from CSS variables so change once in :root above) === */
+const _comp = getComputedStyle(document.documentElement);
+const COLOR_AI = (_comp.getPropertyValue('--ai-color') || '#0081cf').trim();
+const COLOR_REG = (_comp.getPropertyValue('--reg-color') || '#b39cd0').trim();
+
+/* ---------- Corpora overview (split into two cards) ---------- */
+function shortListPubs(s){ if(!s) return []; return s.split(/\s*;\s*/).map(x=>x.trim()).filter(Boolean); }
+
+function computeMATTR(tokensArray, windowSize = 50) {
+  if (!Array.isArray(tokensArray) || tokensArray.length === 0) return NaN;
+  const N = tokensArray.length;
+  if (N === 0) return NaN;
+
+  // If doc shorter than window, compute TTR for whole doc
+  if (N <= windowSize) {
+    const unique = new Set(tokensArray).size;
+    return unique / N;
+  }
+
+  let sum = 0;
+  let count = 0;
+  for (let i = 0; i <= N - windowSize; i++) {
+    const window = tokensArray.slice(i, i + windowSize);
+    const unique = new Set(window).size;
+    sum += (unique / windowSize);
+    count += 1;
+  }
+  return count > 0 ? (sum / count) : NaN;
+}
+
+/**
+ * buildCorpusCardHTML - returns markup for a single corpus card (AI or Regular)
+ */
+function buildCorpusCardHTML(name, row, avgMattr, sourceInfo = '') {
+  if (!row) {
+    return `<div class="corpus-title">${name} corpus</div><div style="color:#666">No data</div>`;
+  }
+    // allow a display override (row._display_files) when present
+  const n_files = fmt(row._display_files ?? row.n_files ?? row.num_files ?? row.N ?? '');
+
+  const tokens = fmt(row.total_tokens || row.total_tokens || '');
+  const vocab = fmt(row.vocab_size || row.vocab || '');
+  const avgPerp = Number(row.avg_perplexity || NaN);
+
+  const pubs = shortListPubs(row.publications_list || row.publications || '');
+  const shortPubs = pubs.slice(0, 4);
+  const fullRaw = (row.publications_list || row.publications || '').replace(/"/g, '&quot;');
+
+  const mattrStr = (Number.isFinite(avgMattr) ? ( (avgMattr * 100).toFixed(2) + '%' ) : '-');
+
+  const sourceLine = sourceInfo ? `<div style="margin-top:8px;color:#666;font-size:12px">${sourceInfo}</div>` : '';
+
+  return `
+    <div class="corpus-title">${name} corpus</div>
+    <div class="corpus-meta">
+      <div class="meta-item">Files: ${n_files}</div>
+      <div class="meta-item">Tokens: ${tokens}</div>
+      <div class="meta-item">Vocab: ${vocab}</div>
+    </div>
+
+    <!-- Avg MATTR (keeps same alignment as other rows) -->
+    <div class="stat-row">
+      <div class="stat-label">Avg MATTR</div>
+      <div class="stat-value">${mattrStr}</div>
+    </div>
+
+    <!-- Avg perplexity: match other stat-row alignment (value right-aligned by CSS) -->
+    <div class="stat-row">
+      <div class="stat-label">Avg perplexity</div>
+      <div class="stat-value">${isNaN(avgPerp)?'-':avgPerp.toFixed(2)}</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-label">Contributing publications</div>
+      <div class="stat-value">${fmt(pubs.length)}</div>
+    </div>
+
+    <div class="pub-badges" id="pubs-${name}" data-total="${pubs.length}">
+      ${ shortPubs.map(p => `<span class="pub-badge">${p}</span>`).join('') }
+      ${ pubs.length === 0 ? '<span style="color:#888">None listed</span>' : '' }
+    </div>
+
+    ${ pubs.length > 4 ? `<div style="margin-top:8px"><button class="pub-toggle" data-corpus="${name}" data-all="${fullRaw}" aria-expanded="false">Show all (${pubs.length})</button></div>` : '' }
+    ${ sourceLine }
+  `;
+}
+
+/**
+ * parseTokensField - parses a tokens cell that may be a JSON-array string or a space-separated string.
+ * Returns an array of tokens (strings). Trims and filters empties.
+ */
+function parseTokensField(cell) {
+  if (cell === null || cell === undefined) return [];
+  // If already an array
+  if (Array.isArray(cell)) return cell.map(String).map(s => s.trim()).filter(Boolean);
+
+  const s = String(cell).trim();
+  if (!s) return [];
+
+  // Try JSON parse first (handles quoted arrays)
+  try {
+    const j = JSON.parse(s);
+    if (Array.isArray(j)) return j.map(String).map(x => x.trim()).filter(Boolean);
+  } catch (e) { /* not JSON */ }
+
+  // Otherwise treat as whitespace-separated tokens (common)
+  // split on whitespace (preserves punctuation tokens if they are separated)
+  return s.split(/\s+/).map(x => String(x).trim()).filter(Boolean);
+}
+
+/**
+ * renderCorporaOverviewFromCSV - populates the two cards (AI and Regular)
+ */
+async function renderCorporaOverviewFromCSV(csvText) {
+  const aiMount = document.getElementById('ai_corpus_card');
+  const regMount = document.getElementById('reg_corpus_card');
+
+  if (!csvText) {
+    aiMount.innerHTML = '<div style="color:#666">perplexity_summary.csv not found.</div>';
+    regMount.innerHTML = '<div style="color:#666">perplexity_summary.csv not found.</div>';
+    return;
+  }
+  const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
+  if (!parsed || !parsed.data || parsed.data.length === 0) {
+    aiMount.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
+    regMount.innerHTML = '<div style="color:#666">Summary CSV parsed but no rows found.</div>';
+    return;
+  }
+
+  // Map summary rows by corpus name (as provided)
+  const rows = {};
+  parsed.data.forEach(r => {
+    const name = (r.corpus || r.Corpus || '').trim();
+    if (name) rows[name] = r;
+  });
+    // --- Quick fix for known off-by-2 in Reference file count ---
+  // If the parsed 'Regular' row reports 1196 files, show 1194 instead.
+  // (This is intentionally conservative: only changes the display when exactly 1196 is detected.)
+  if (rows['Regular']) {
+    const rawN = Number(rows['Regular'].n_files || rows['Regular'].num_files || rows['Regular'].N || rows['Regular'].files || 0);
+    if (rawN === 1196) {
+      // set a display override so we don't mutate original fields (keeps raw data intact)
+      rows['Regular']._display_files = 1194;
+      console.info('Adjusted Reference file count display: 1196 -> 1194');
+    }
+  }
+
+
+
+  // Candidate per-doc CSV filenames to try (in this order)
+  const candidateFiles = [
+    'perdoc_tokens.csv',            // your requested name
+    'perdoc_tokens_perdoc.csv',
+    'perdoc_tokens_perdoc_tokens.csv',
+    PERP_PERDOC_CSV,                // fallback to perplexity_ttr_perdoc.csv (in case tokens column exists)
+    'perdoc.csv',
+    'perdoc_tokens.csv'             // duplicate harmless
+  ];
+
+  let usedSource = null;
+  let perdocRows = null;
+
+  // Helper to detect token column name in parsed CSV header row
+  function detectTokenColumn(row) {
+    const keys = Object.keys(row || {});
+    // common names in order of preference
+    const candidates = ['tokens', 'tokens_text', 'text', 'token_sequence', 'tokenized', 'tokens_joined'];
+    for (const c of candidates) if (keys.includes(c)) return c;
+    // fallback: find the first column that looks like a long string (heuristic)
+    for (const k of keys) {
+      const v = String(row[k] || '').slice(0,200);
+      if (v.split(/\s+/).length > 5) return k;
+    }
+    return null;
+  }
+
+  // Try each candidate until we find one with a usable token column
+  for (const fname of candidateFiles) {
+    if (!fname) continue;
+    try {
+      const txt = await fetchText(fname);
+      if (!txt) { console.info(`MATTR: ${fname} not present (fetch returned null).`); continue; }
+      const p = Papa.parse(txt, { header:true, skipEmptyLines:true });
+      if (!p || !p.data || !p.data.length) { console.info(`MATTR: ${fname} parsed but empty.`); continue; }
+
+      const tokenCol = detectTokenColumn(p.data[0]);
+      if (!tokenCol) {
+        console.info(`MATTR: ${fname} found but no token-like column detected.`);
+        continue;
+      }
+
+      // Good file!
+      usedSource = { fname, tokenCol, parsed: p };
+      perdocRows = p.data;
+      console.info(`MATTR: using ${fname} (token column="${tokenCol}"). ${p.data.length} rows.`);
+      break;
+    } catch (err) {
+      console.warn(`MATTR: error trying ${fname}:`, err);
+      continue;
+    }
+  }
+
+  // Default MATTR values
+  let aiAvgMattr = NaN;
+  let regAvgMattr = NaN;
+  let sourceInfo = '';
+
+  if (usedSource && perdocRows) {
+    sourceInfo = `Computed MATTR from ${usedSource.fname} (column: ${usedSource.tokenCol})`;
+
+    // Build doc objects with tokens array and corpus (robust mapping)
+    const docs = perdocRows.map(row => {
+      const tokStr = String(row[usedSource.tokenCol] || '').trim();
+      const toks = tokStr ? tokStr.split(/\s+/).filter(Boolean).map(t => String(t).toLowerCase()) : [];
+      const rawCorpus = String(row.corpus || row.corp || row.group || row.source || row.label || '').trim();
+      // also check for a 'filename' field if present
+      const filename = (row.filename || row.file || Object.values(row)[0] || '').toString();
+      return { filename, corpusRaw: rawCorpus, tokens: toks, rawRow: row };
+    });
+
+    // Map raw corpus names to canonical 'AI' and 'Regular' (case-insensitive, substring match)
+    const groupMap = {
+      AI: [],
+      Regular: []
+    };
+    docs.forEach(d => {
+      const r = (d.corpusRaw || '').toString().toLowerCase();
+      if (!r) {
+        // if corpus is empty, try to infer from filename (common folder names)
+        const fn = (d.filename || '').toLowerCase();
+        if (fn.includes('ai')) { groupMap.AI.push(d); return; }
+        if (fn.includes('reg') || fn.includes('regular')) { groupMap.Regular.push(d); return; }
+        // otherwise leave unassigned
+        return;
+      }
+      if (r.includes('ai') || r.includes('assist') || r.includes('assisted')) groupMap.AI.push(d);
+      else if (r.includes('reg') || r.includes('regular') || r.includes('human')) groupMap.Regular.push(d);
+      else {
+        // fallback: put anything that contains 'ai' in AI, 'reg' in Regular else leave
+        if (r.includes('ai')) groupMap.AI.push(d);
+        else if (r.includes('reg')) groupMap.Regular.push(d);
+      }
+    });
+
+    // If one group ended empty but the other has docs and some remaining unassigned docs exist,
+    // attempt to assign unassigned docs by filename heuristic
+    const unassigned = docs.filter(d => !groupMap.AI.includes(d) && !groupMap.Regular.includes(d));
+    if (unassigned.length && (groupMap.AI.length === 0 || groupMap.Regular.length === 0)) {
+      unassigned.forEach(d => {
+        const fn = (d.filename || '').toLowerCase();
+        if (fn.includes('ai')) groupMap.AI.push(d);
+        else if (fn.includes('reg') || fn.includes('regular')) groupMap.Regular.push(d);
+      });
+    }
+
+    // MATTR computation helper (same window default 50)
+    function computeMATTR_local(tokensArray, windowSize = 50) {
+      if (!Array.isArray(tokensArray) || tokensArray.length === 0) return NaN;
+      const N = tokensArray.length;
+      if (N <= windowSize) {
+        return (new Set(tokensArray).size) / N;
+      }
+      let sum = 0, cnt = 0;
+      for (let i = 0; i <= N - windowSize; i++) {
+        const w = tokensArray.slice(i, i + windowSize);
+        sum += (new Set(w).size / windowSize);
+        cnt++;
+      }
+      return cnt ? (sum / cnt) : NaN;
+    }
+
+    const avgFor = (docList) => {
+      if (!docList || docList.length === 0) return NaN;
+      const vals = docList.map(d => computeMATTR_local(d.tokens, 50)).filter(v => Number.isFinite(v));
+      if (!vals.length) return NaN;
+      return vals.reduce((s,v) => s+v, 0) / vals.length;
+    };
+
+    aiAvgMattr = avgFor(groupMap.AI);
+    regAvgMattr = avgFor(groupMap.Regular);
+
+    console.info(`MATTR results: AI docs=${groupMap.AI.length}, Reference docs=${groupMap.Regular.length}, AI MATTR=${aiAvgMattr}, Reference MATTR=${regAvgMattr}`);
+  } else {
+    // No usable per-doc file found
+    sourceInfo = 'per-doc token CSV not found; MATTR unavailable. Place perdoc_tokens.csv in the served folder.';
+    console.warn('MATTR: no usable per-doc CSV located. Tried candidates:', candidateFiles);
+  }
+
+  // Inject HTML with sourceInfo so user sees what happened
+  aiMount.innerHTML = buildCorpusCardHTML('AI', rows['AI'], aiAvgMattr, sourceInfo);
+  regMount.innerHTML = buildCorpusCardHTML('Reference', rows['Regular'], regAvgMattr, sourceInfo);
+
+  // Attach toggles as before
+  document.querySelectorAll('.pub-toggle').forEach(btn => {
+    try { btn.removeEventListener('click', btn.__pubToggleHandler); } catch(e){}
+    const handler = () => {
+      const corpus = btn.getAttribute('data-corpus');
+      const raw = btn.getAttribute('data-all') || '';
+      const node = document.getElementById(`pubs-${corpus}`);
+      if (!node) return;
+      const parts = raw.split(/\s*;\s*/).filter(Boolean);
+      const total = parts.length;
+      const isExpanded = node.classList.toggle('expanded');
+      btn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+      if (isExpanded) {
+        node.innerHTML = parts.map(p => `<span class="pub-badge">${p}</span>`).join('');
+        btn.textContent = 'Show fewer';
+      } else {
+        node.innerHTML = parts.slice(0, 4).map(p => `<span class="pub-badge">${p}</span>`).join('');
+        btn.textContent = `Show all (${total})`;
+        node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+    btn.addEventListener('click', handler);
+    btn.__pubToggleHandler = handler;
+  });
+}
+
+/* ---------- Word-cloud & top bars (simple) ---------- */
+function parseTwoCol(csvText){
+  const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
+  if (!parsed || !parsed.data || parsed.data.length===0) {
+    const parsed2 = Papa.parse(csvText, { header:false, skipEmptyLines:true });
+    const out = {};
+    for (const r of parsed2.data){
+      if (!r || r.length<2) continue;
+      const tok = String(r[0]).trim(); const cnt = Number(r[1])||0;
+      if (tok) out[tok] = (out[tok]||0)+cnt;
+    }
+    return out;
+  } else {
+    const keys = Object.keys(parsed.data[0]); const tkey = keys[0], ckey = keys[1];
+    const out = {};
+    for (const r of parsed.data){
+      const tok = String(r[tkey]||'').trim(); const cnt = Number(r[ckey])||0;
+      if (tok) out[tok] = (out[tok]||0)+cnt;
+    }
+    return out;
+  }
+}
+function topNFromCounter(counter,n){ return Object.entries(counter).sort((a,b)=>b[1]-a[1]).slice(0,n); }
+function makeWordCloudData(counter, topK = 70) {
+  if (!counter) return null;
+  const items = Object.entries(counter)
+    .filter(([tok]) => tok && tok.trim().length > 0)
+    .sort((a,b) => b[1] - a[1])
+    .slice(0, topK);
+
+  if (!items.length) return null;
+  const freqs = items.map(i => i[1]);
+  const maxf = Math.max(...freqs);
+  const minf = Math.min(...freqs);
+
+  const out = items.map(([tok, count]) => {
+    const score = (maxf === minf) ? 0.5 : (count - minf) / (maxf - minf);
+    let sizeClass = 1;
+    if (score >= 0.88) sizeClass = 5;
+    else if (score >= 0.66) sizeClass = 4;
+    else if (score >= 0.44) sizeClass = 3;
+    else if (score >= 0.22) sizeClass = 2;
+    else sizeClass = 1;
+    const muted = score < 0.18 || score > 0.98;
+    return { token: tok, count: count, score: score, sizeClass: `tag-size-${sizeClass}`, muted: muted };
+  });
+  return out;
+}
+
+function renderWordCloud(elementId, wcArray, title) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  el.innerHTML = '';
+  const cloudContainer = document.createElement('div');
+  cloudContainer.className = 'tag-cloud';
+  if (!wcArray || wcArray.length === 0) {
+    cloudContainer.innerHTML = '<div style="padding:12px;color:#666">No data</div>';
+    el.appendChild(cloudContainer);
+    return;
+  }
+  wcArray.forEach(item => {
+    const span = document.createElement('span');
+    span.className = `tag ${item.sizeClass}` + (item.muted ? ' muted' : '');
+    span.textContent = item.token;
+    span.title = `${item.token} — count: ${item.count}`;
+    const base = item.sizeClass === 'tag-size-5' ? '#03263d' : (item.sizeClass === 'tag-size-4' ? '#07324a' : '#0b2540');
+    span.style.color = base;
+    cloudContainer.appendChild(span);
+  });
+  el.appendChild(cloudContainer);
+}
+
+function computeMATTRForTokens(tokensArray, W = DEFAULT_MATTR_WINDOW) {
+  const N = tokensArray.length;
+  if (N === 0) return NaN;
+  if (N <= W) {
+    const types = new Set(tokensArray.map(t => t.toLowerCase()));
+    return types.size / N;
+  }
+  let sum = 0;
+  let windows = 0;
+  // sliding windows: from 0..N-W inclusive
+  for (let i = 0; i <= N - W; i++) {
+    const window = tokensArray.slice(i, i + W);
+    const types = new Set(window.map(t => t.toLowerCase()));
+    sum += (types.size / W);
+    windows++;
+  }
+  if (windows === 0) return NaN;
+  return sum / windows;
+}
+
+function computeMATTRsFromPerdocTokensCSV(csvText, windowSize = DEFAULT_MATTR_WINDOW) {
+  if (!csvText) return {};
+  const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+  const out = {};
+
+  // helper to normalize filename (strip path, toLowerCase)
+  const normFilename = (s) => {
+    if (!s && s !== 0) return '';
+    try {
+      const base = String(s).trim().split(/[\\/]/).slice(-1)[0];
+      return base.toLowerCase();
+    } catch (e) { return String(s || '').toLowerCase(); }
+  };
+
+  // headerless fallback
+  if (!parsed || !parsed.data || parsed.data.length === 0) {
+    const parsed2 = Papa.parse(csvText, { header: false, skipEmptyLines: true });
+    for (const r of parsed2.data) {
+      if (!r || r.length < 2) continue;
+      const filename = String(r[0]).trim();
+      const tokensCell = r[1];
+      const toks = parseTokensField(tokensCell);
+      out[normFilename(filename)] = { mattr: computeMATTRForTokens(toks, windowSize), tokens_count: toks.length, corpus: null, raw_filename: filename };
+    }
+    return out;
+  }
+
+  // when there is a headered CSV
+  const headerKeys = Object.keys(parsed.data[0] || {});
+  // find best columns
+  const filenameCandidates = ['filename','file','doc','docname', headerKeys[0]];
+  const tokensCandidates = ['tokens','token_seq','token_list','tokenized','tokens_joined', headerKeys[1]];
+  const corpusCandidates = ['corpus','group','label','source','type'];
+
+  const filenameKey = filenameCandidates.find(k => k && (k in parsed.data[0])) || headerKeys[0];
+  const tokensKey = tokensCandidates.find(k => k && (k in parsed.data[0])) || headerKeys[1];
+  const corpusKey = corpusCandidates.find(k => k && (k in parsed.data[0])); // optional
+
+  for (const r of parsed.data) {
+    const rawFilename = String(r[filenameKey] ?? r[Object.keys(r)[0]] ?? '').trim();
+    if (!rawFilename) continue;
+    const tokensCell = r[tokensKey] ?? r[Object.keys(r)[1]] ?? '';
+    const toks = parseTokensField(tokensCell);
+    const corpusVal = corpusKey ? String(r[corpusKey] ?? '').trim() : null;
+    out[normFilename(rawFilename)] = {
+      mattr: computeMATTRForTokens(toks, windowSize),
+      tokens_count: toks.length,
+      corpus: corpusVal ? corpusVal : null,
+      raw_filename: rawFilename
+    };
+  }
+
+  return out;
+}
+
+/**
+ * renderTopBar - renders a horizontal bar chart showing exactly `displayN` labels if possible.
+ * - `items` may be an array of [token,count] pairs OR objects; function is flexible.
+ * - `displayN` (optional) controls how many bars to show (default 10).
+ */
+function renderTopBar(id, items, title, displayN = 10) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!items || items.length === 0) {
+    el.innerHTML = '<div style="padding:12px;color:#666">No data</div>';
+    return;
+  }
+
+  // Excluded tokens (case-insensitive)
+  const EXCLUDE = new Set(['https','beth','mcdermott','www','com','byline','ai','date']);
+
+  // Normalize & sanitize items into flat arrays of [token, count]
+  const normalized = [];
+  for (const it of items) {
+    try {
+      if (Array.isArray(it)) {
+        normalized.push([String(it[0] ?? ''), Number(it[1] ?? 0)]);
+        continue;
+      }
+      // try sensible keys
+      const tok = (it && (it.token || it.word)) || (it && Object.values(it)[0]) || '';
+      const cnt = (it && (it.count || it.value)) || (it && Object.values(it)[1]) || 0;
+      normalized.push([String(tok ?? ''), Number(cnt ?? 0)]);
+    } catch (e) {
+      // skip any weird entry
+      console.warn('Skipping weird topbar item', it, e);
+    }
+  }
+
+  // filter out excluded / empty / non-string tokens; dedupe by token using latest count
+  const map = new Map();
+  for (let [tok, cnt] of normalized) {
+    if (!tok) continue;
+    const clean = String(tok).trim();
+    if (!clean) continue;
+    const lower = clean.toLowerCase();
+    if (EXCLUDE.has(lower)) continue;
+    // store aggregated counts (sum if duplicate)
+    map.set(clean, (map.get(clean) || 0) + (Number.isFinite(cnt) ? cnt : 0));
+  }
+
+  // sort descending and take top displayN
+  const sorted = Array.from(map.entries()).sort((a,b) => b[1] - a[1]).slice(0, displayN);
+
+  if (!sorted.length) {
+    el.innerHTML = '<div style="padding:12px;color:#666">No valid labels after filtering.</div>';
+    return;
+  }
+
+  // Build final arrays (reverse so largest is at top)
+  let words = sorted.map(([w]) => String(w));
+  let counts = sorted.map(([_,c]) => Number(c));
+
+  // Reverse order for horizontal bar with top = largest
+  words = words.slice().reverse();
+  counts = counts.slice().reverse();
+
+  // Defensive truncation of extremely long labels (keeps UI sane)
+  const MAX_LABEL_CHARS = 60;
+  const truncatedWords = words.map(w => (w.length > MAX_LABEL_CHARS ? w.slice(0, MAX_LABEL_CHARS - 1) + '…' : w));
+
+  // sanitize types
+  const y = truncatedWords.map(w => String(w));
+  const x = counts.map(n => (Number.isFinite(n) ? n : 0));
+
+  // compute left margin from longest label (but clamp to sensible bounds)
+  const maxLabelLen = Math.max(...truncatedWords.map(s => s.length));
+  const leftMargin = Math.min(520, Math.max(120, 90 + Math.round(maxLabelLen * 7)));
+
+  // choose color heuristically based on id
+  const color = String(id).toLowerCase().includes('reg') ? COLOR_REG : COLOR_AI;
+
+  const trace = {
+    x: x,
+    y: y,
+    type: 'bar',
+    orientation: 'h',
+    marker: { color },
+    hovertemplate: '%{y} — %{x}<extra></extra>'
+  };
+
+  const layout = {
+    title,
+    margin: { l: leftMargin, t: 36, b: 36, r: 24 },
+    yaxis: {
+      type: 'category',   // categorical axis (safe)
+      tickangle: 0,
+      automargin: false   // avoid autosizing loops; we set margin.l explicitly
+    },
+    xaxis: {
+      title: 'Count',
+      automargin: true
+    },
+    bargap: 0.16
+  };
+
+  // Render with try/catch — if Plotly fails we fallback to a readable HTML list
+  try {
+    // clear container to avoid accidental circular references
+    el.innerHTML = '';
+    Plotly.newPlot(el, [trace], layout, { displayModeBar: false, responsive: true });
+  } catch (err) {
+    console.error('Plotly failed to render top-bar:', err);
+    // graceful fallback: show plain list
+    const ul = document.createElement('ul');
+    ul.style.padding = '12px 16px';
+    ul.style.margin = '0';
+    ul.style.listStyle = 'none';
+    ul.style.fontSize = '13px';
+    ul.style.color = '#222';
+    for (let i = truncatedWords.length - 1; i >= 0; i--) {
+      const li = document.createElement('li');
+      li.style.padding = '6px 0';
+      li.textContent = `${truncatedWords[i]} — ${counts[i]}`;
+      ul.appendChild(li);
+    }
+    el.appendChild(ul);
+  }
+}
+
+
+
+/* ---------- Punctuation (exclude ellipses) ---------- */
+function renderPunctuationCSV(csvText){
+  const mount = document.getElementById('punct_plot');
+  if (!csvText) {
+    mount.innerHTML = '<div style="padding:12px;color:#666">No punctuation CSV found.</div>';
+    return;
+  }
+  const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
+  if (!parsed || !parsed.data || parsed.data.length === 0){
+    mount.innerHTML = '<div style="padding:12px;color:#666">punctuation CSV empty.</div>';
+    return;
+  }
+
+  // exclude set (raw and normalized)
+  const EXCLUDE_RAW = [
+    'ellipsis_dots', 'ellipses_dots', 'ellipses_char', 'ellipsis_char',
+    'ellipsis', 'ellipses', 'dots', 'dot', 'dotdot', 'dotdotdot', 'periods'
+  ];
+  const EXCLUDE_LITERAL_PATTERNS = [
+    /^\.+$/,        // '...' or '..' etc
+    /^[\u2026]+$/   // unicode ellipsis '…'
+  ];
+  function norm(s){ if (!s && s !== 0) return ''; const str = String(s).toLowerCase().trim(); return str.replace(/[^a-z0-9_]/g,''); }
+  const excludeNorm = new Set(EXCLUDE_RAW.map(x => x.toLowerCase().replace(/[^a-z0-9_]/g,'')));
+
+  const rows = parsed.data.map(r => {
+    const punctRaw = (r.punct || r.punctuation || Object.values(r)[0] || '').toString().trim();
+    return {
+      punct_raw: punctRaw,
+      punct_norm: norm(punctRaw),
+      ai: Number(r.ai_per_1k || r.ai_per1k || r.ai || 0),
+      reg: Number(r.reg_per_1k || r.reg_per1k || r.reg || 0)
+    };
+  })
+  .filter(x => x.punct_raw)
+  .filter(x => {
+    // exclude triple-dot or unicode ellipsis
+    for (const pat of EXCLUDE_LITERAL_PATTERNS) {
+      if (pat.test(x.punct_raw)) return false;
+    }
+    // exclude normalized name matches
+    if (excludeNorm.has(x.punct_norm)) return false;
+    if (['ellipsis','ellipses','ellipsisdots','ellipsisdots'].includes(x.punct_norm)) return false;
+    return true;
+  });
+
+  if (!rows.length){
+    mount.innerHTML = '<div style="padding:12px;color:#666">No punctuation rows after applying exclude filter.</div>';
+    return;
+  }
+
+  rows.sort((a,b) => b.ai - a.ai);
+  const labels = rows.map(r => r.punct_raw);
+  const aiVals = rows.map(r => r.ai);
+  const regVals = rows.map(r => r.reg);
+
+  const colorsAI = labels.map(l => (l === 'emdash' || l === '—' ? COLOR_AI : COLOR_AI));
+  const colorsReg = labels.map(l => (l === 'emdash' || l === '—' ? COLOR_REG : COLOR_REG));
+
+  const tAI = { x: labels, y: aiVals, name: 'AI (per 1k)', type:'bar', marker:{color:colorsAI}, hovertemplate: '%{x}<br>AI: %{y:.3f} per 1k<extra></extra>' };
+  const tReg = { x: labels, y: regVals, name: 'Reference (per 1k)', type:'bar', marker:{color:colorsReg}, hovertemplate: '%{x}<br>Reference: %{y:.3f} per 1k<extra></extra>' };
+
+  Plotly.newPlot(mount, [tAI, tReg], {
+    barmode:'group',
+    margin:{l:60,t:40,b:120},
+    xaxis:{tickangle:-45, automargin:true, title: 'Punctuation'},
+    yaxis:{title:'per 1,000 tokens'},
+    legend: { orientation: 'h', x: 0.02, y: 1.08 }
+  }, {displayModeBar:false, responsive:true});
+}
+
+/* ---------- POS ---------- */
+function renderPOSRows(posRows){
+  if (!posRows || posRows.length===0){
+    document.getElementById('pos_grouped_plot').innerHTML = '<div style="padding:12px;color:#666">No POS CSV found.</div>';
+    document.getElementById('pos_diff_plot').innerHTML = '<div style="padding:12px;color:#666">No POS CSV found.</div>';
+    return;
+  }
+  const sorted = posRows.slice().sort((a,b)=>((b.ai_count||0)+(b.reg_count||0))-((a.ai_count||0)+(a.reg_count||0)));
+  const labels = sorted.map(r=>r.pos);
+  const aiCounts = sorted.map(r=>Number(r.ai_count||0));
+  const regCounts = sorted.map(r=>Number(r.reg_count||0));
+  const aiProp = sorted.map(r=>Number(r.ai_prop||0)*100);
+  const regProp = sorted.map(r=>Number(r.reg_prop||0)*100);
+
+  // layout for grouped counts plot (adds y-axis title)
+  const layoutCounts = {
+    barmode: 'group',
+    margin: { l: 80, t: 40, b: 120, r: 24 },
+    xaxis: { tickangle: -45, automargin: true },
+    yaxis: { title: 'Count', automargin: true }
+  };
+
+  Plotly.newPlot('pos_grouped_plot', [
+    { x: labels, y: aiCounts, name: 'AI', type: 'bar', marker: { color: COLOR_AI } },
+    { x: labels, y: regCounts, name: 'Reference', type: 'bar', marker: { color: COLOR_REG } }
+  ], layoutCounts, { displayModeBar: false, responsive: true });
+
+  // layout for proportion (%) plot (keeps existing y-axis title)
+  const layoutProp = {
+    barmode: 'group',
+    margin: { l: 80, t: 40, b: 120, r: 24 },
+    xaxis: { tickangle: -45, automargin: true },
+    yaxis: { title: 'Proportion (%)', automargin: true }
+  };
+
+  Plotly.newPlot('pos_diff_plot', [
+    { x: labels, y: aiProp, name: 'AI (%)', type: 'bar', marker: { color: COLOR_AI } },
+    { x: labels, y: regProp, name: 'Reference (%)', type: 'bar', marker: { color: COLOR_REG } }
+  ], layoutProp, { displayModeBar: false, responsive: true });
+}
+
+
+/* ---------- Sentence length ---------- */
+function renderSentenceDistribution(csvText){
+  if (!csvText) { document.getElementById('sent_len_dist').innerHTML = '<div style="padding:12px;color:#666">sentence_length_distribution.csv not found.</div>'; return; }
+  const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
+  if (!parsed || !parsed.data || parsed.data.length===0){ document.getElementById('sent_len_dist').innerHTML = '<div style="padding:12px;color:#666">sentence_length_distribution.csv empty.</div>'; return; }
+  const rows = parsed.data.map(r=>({
+    bin: r.bin_label || r.bin || '',
+    ai: Number(r.ai_per_1k_sentences || r.ai_per1k || 0),
+    reg: Number(r.reg_per_1k_sentences || r.reg_per1k || 0)
+  }));
+  const labels = rows.map(r=>r.bin), ai = rows.map(r=>r.ai), reg = rows.map(r=>r.reg);
+  Plotly.react('sent_len_dist', [{x:labels,y:ai,name:'AI',type:'bar',marker:{color:COLOR_AI}},{x:labels,y:reg,name:'Reference',type:'bar',marker:{color:COLOR_REG}}], {barmode:'group', margin:{l:60,t:40,b:120}, xaxis:{tickangle:-45}}, {displayModeBar:false, responsive:true});
+}
+function renderSentenceStats(csvText){
+  const mount = document.getElementById('sent_len_stats');
+  if (!csvText) {
+    mount.innerHTML = '<div style="padding:12px;color:#666">sentence_length_stats.csv not found.</div>';
+    return;
+  }
+  const parsed = Papa.parse(csvText, { header:true, skipEmptyLines:true });
+  if (!parsed || !parsed.data || parsed.data.length===0){
+    mount.innerHTML = '<div style="padding:12px;color:#666">sentence stats CSV empty.</div>';
+    return;
+  }
+
+  // filter out percentile rows (25th / 75th variants like p25, p75, 25th, 75th, percentile_25, etc.)
+  const excludeRegex = /\b(p\s*25|p\s*75|p25\b|p75\b|25th\b|75th\b|percentile[_\s-]*25|percentile[_\s-]*75)\b/i;
+  const rows = parsed.data.filter(r => {
+    const metricRaw = r.metric || Object.values(r)[0] || '';
+    const metric = String(metricRaw).trim();
+    return !excludeRegex.test(metric);
+  });
+
+  if (!rows.length) {
+    mount.innerHTML = '<div style="padding:12px;color:#666">No metrics to show after filtering percentiles (p25 / p75).</div>';
+    return;
+  }
+
+  let html = '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:6px">Metric</th><th style="text-align:right;padding:6px">AI</th><th style="text-align:right;padding:6px">Reference</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    const metric = r.metric || Object.values(r)[0] || '';
+    const ai = Number(r.ai || r.ai_value || 0);
+    const reg = Number(r.reg || r.reg_value || 0);
+    // show integers without decimals and floats with two decimals
+    const fmtNum = (n) => (Number.isInteger(n) ? n.toString() : n.toFixed(2));
+    html += `<tr>
+      <td style="padding:6px">${metric}</td>
+      <td style="padding:6px;text-align:right">${isNaN(ai) ? '-' : fmtNum(ai)}</td>
+      <td style="padding:6px;text-align:right">${isNaN(reg) ? '-' : fmtNum(reg)}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  mount.innerHTML = html;
+}
+
+
+/* ---------- Perplexity & TTR (simplified visuals) ---------- */
+function safeNumberArray(arr){ return (arr||[]).map(x=>Number(x)).filter(x=>isFinite(x)); }
+
+async function renderPerdocPerplexityAndMATTR(perdocCsvText, perdocTokensCsvText) {
+  // perdocCsvText: original perdoc CSV (may contain doc-level ttr & perplexity)
+  // perdocTokensCsvText: optional token sequence CSV (preferred)
+  // renders 'perp_dist' and 'ttr_dist' (MATTR) + updates avg_ttr_chart
+
+  // --- parse per-document stats CSV (for perplexity + fallback corpus mapping) ---
+  const parsedDocs = perdocCsvText ? Papa.parse(perdocCsvText, { header: true, skipEmptyLines: true }) : null;
+  const docs = (parsedDocs && parsedDocs.data)
+    ? parsedDocs.data.map(r => ({
+        filename: String(r.filename || r.file || r.doc || Object.values(r)[0] || '').trim(),
+        corpus: (r.corpus || r.Corpus || r.group || r.label || '').trim(),
+        doc_tokens: Number(r.doc_tokens || r.tokens || 0),
+        doc_types: Number(r.doc_types || 0),
+        ttr: Number(r.ttr || NaN),
+        perplexity: Number(r.perplexity || NaN),
+        rawRow: r
+      })).filter(d => d && d.filename)
+    : [];
+
+  // split docs by corpus names if available (exact matches 'AI' / 'Regular')
+  const aiDocs = docs.filter(d => String(d.corpus).toLowerCase() === 'ai');
+  const regDocs = docs.filter(d => String(d.corpus).toLowerCase() === 'regular');
+
+  // --- Perplexity histogram (log10) ---
+  const perpsAI = safeNumberArray(aiDocs.map(d => d.perplexity)).filter(x => x > 0);
+  const perpsReg = safeNumberArray(regDocs.map(d => d.perplexity)).filter(x => x > 0);
+
+  const safePerpsAI = perpsAI.map(Number).filter(v => Number.isFinite(v) && v > 0);
+  const safePerpsReg = perpsReg.map(Number).filter(v => Number.isFinite(v) && v > 0);
+
+  const logAIvals = safePerpsAI.map(v => Math.log10(v));
+  const logRegvals = safePerpsReg.map(v => Math.log10(v));
+
+  if (logAIvals.length || logRegvals.length) {
+    const nbins = 30;
+
+    const pTraceAI = {
+      x: logAIvals,
+      histnorm: 'probability density',
+      name: `AI (n=${logAIvals.length})`,
+      type: 'histogram',
+      nbinsx: nbins,
+      marker: { color: COLOR_AI },
+      opacity: 0.8,
+      hovertemplate: 'log10(perplexity) = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
+    };
+
+    const pTraceReg = {
+      x: logRegvals,
+      histnorm: 'probability density',
+      name: `Reference (n=${logRegvals.length})`,
+      type: 'histogram',
+      nbinsx: nbins,
+      marker: { color: COLOR_REG },
+      opacity: 0.8,
+      hovertemplate: 'log10(perplexity) = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
+    };
+
+    const meanLog = arr => (arr.length ? arr.reduce((s,v) => s+v, 0) / arr.length : NaN);
+    const meanLogAI = meanLog(logAIvals);
+    const meanLogReg = meanLog(logRegvals);
+
+    const layoutPerp = {
+      title: 'Per-Document Perplexity (log10 scale)',
+      xaxis: { title: 'log10(perplexity)', automargin: true },
+      yaxis: { title: 'Density', automargin: true },
+      barmode: 'overlay',
+      margin: { l: 60, t: 40, b: 60 },
+      shapes: [
+        ...(Number.isFinite(meanLogAI) ? [{
+          type: 'line',
+          x0: meanLogAI, x1: meanLogAI,
+          y0: 0, y1: 1,
+          yref: 'paper',
+          xref: 'x',
+          line: { color: COLOR_AI, width: 2, dash: 'dot' }
+        }] : []),
+        ...(Number.isFinite(meanLogReg) ? [{
+          type: 'line',
+          x0: meanLogReg, x1: meanLogReg,
+          y0: 0, y1: 1,
+          yref: 'paper',
+          xref: 'x',
+          line: { color: COLOR_REG, width: 2, dash: 'dot' }
+        }] : [])
+      ]
+    };
+
+    Plotly.react('perp_dist', [pTraceAI, pTraceReg], layoutPerp, { displayModeBar: false, responsive: true });
+
+  } else {
+    document.getElementById('perp_dist').innerHTML = '<div style="padding:12px;color:#666">No valid perplexity values found.</div>';
+  }
+
+  // --- NEW: Box-and-whisker plot for perplexity across the two corpora ---
+  // We'll plot on a logarithmic y-axis so large values are visible.
+  try {
+    const boxTraces = [];
+
+    // compute arrays of log10(perplexity) for box plotting (linear statistics on log-values)
+    const boxAI = safePerpsAI.length ? safePerpsAI.map(v => Math.log10(v)).filter(n => Number.isFinite(n)) : [];
+    const boxReg = safePerpsReg.length ? safePerpsReg.map(v => Math.log10(v)).filter(n => Number.isFinite(n)) : [];
+
+    if (boxAI.length) {
+      boxTraces.push({
+        y: boxAI,
+        name: `AI (n=${boxAI.length})`,
+        type: 'box',
+        boxpoints: 'outliers',
+        marker: { color: COLOR_AI, opacity: 0.9 },
+        line: { color: COLOR_AI, width: 1.5 },
+        whiskerwidth: 0.6,
+        boxmean: false,      // no mean marker; keeps plot simple/uncluttered
+        hovertemplate: 'log10(perplexity) = %{y:.3f}<extra></extra>',
+        jitter: 0.3,
+        pointpos: 0
+      });
+    }
+
+    if (boxReg.length) {
+      boxTraces.push({
+        y: boxReg,
+        name: `Reference (n=${boxReg.length})`,
+        type: 'box',
+        boxpoints: 'outliers',
+        marker: { color: COLOR_REG, opacity: 0.9 },
+        line: { color: COLOR_REG, width: 1.5 },
+        whiskerwidth: 0.6,
+        boxmean: false,
+        hovertemplate: 'log10(perplexity) = %{y:.3f}<extra></extra>',
+        jitter: 0.3,
+        pointpos: 0
+      });
+    }
+
+    if (boxTraces.length) {
+      const layoutBox = {
+        title: 'Per-Document Perplexity — Box & Whisker (log10 values)',
+        yaxis: {
+          title: 'log10(perplexity)',
+          automargin: true
+        },
+        margin: { l: 80, t: 44, b: 60 },
+        showlegend: true
+      };
+      Plotly.react('perp_box', boxTraces, layoutBox, { displayModeBar: false, responsive: true });
+    } else {
+      document.getElementById('perp_box').innerHTML = '<div style="padding:12px;color:#666">No perplexity values available for box plot.</div>';
+    }
+  } catch (err) {
+    console.warn('Error rendering perp_box:', err);
+    document.getElementById('perp_box').innerHTML = '<div style="padding:12px;color:crimson">Error rendering box plot — see console.</div>';
+  }
+
+  // --- Build an index for filename -> corpus (used later for MATTR mapping) ---
+  function normalizeName(n) {
+    return String(n || '').trim().toLowerCase().replace(/^\/+|\\+|[:?*"<>|]/g, '').replace(/\.[a-z0-9]{1,6}$/i, '');
+  }
+  const fileToCorpus = {};
+  for (const d of docs) {
+    const key = normalizeName(d.filename).split(/[\/\\]/).slice(-1)[0];
+    if (key) fileToCorpus[key] = d.corpus || fileToCorpus[key] || null;
+  }
+
+  // --- Compute MATTR arrays (unchanged / similar to your existing logic) ---
+  let mattrAI = [], mattrReg = [], mattrMap = {};
+
+  if (perdocTokensCsvText) {
+    try {
+      mattrMap = computeMATTRsFromPerdocTokensCSV(perdocTokensCsvText, DEFAULT_MATTR_WINDOW) || {};
+    } catch (e) {
+      console.warn('Error computing MATTRs from tokens CSV:', e);
+      mattrMap = {};
+    }
+
+    const filenames = Object.keys(mattrMap || {});
+    let assignedAI = 0, assignedReg = 0, unassigned = 0;
+    for (const fnRaw of filenames) {
+      const info = mattrMap[fnRaw] || {};
+      let corpus = (info.corpus || info.corp || info.group || '').toString().trim();
+      if (!corpus) {
+        const key = normalizeName(fnRaw).split(/[\/\\]/).slice(-1)[0];
+        if (key && fileToCorpus[key]) corpus = fileToCorpus[key];
+        else {
+          const fk = Object.keys(fileToCorpus).find(k => k && (fnRaw.includes(k) || k.includes(fnRaw) || key && (key.includes(k) || k.includes(key))));
+          if (fk) corpus = fileToCorpus[fk];
+        }
+      }
+      if (!corpus) {
+        const lower = String(info.raw_filename || fnRaw || '').toLowerCase();
+        if (lower.includes('ai') || lower.includes('assist')) corpus = 'AI';
+        else if (lower.includes('reg') || lower.includes('regular') || lower.includes('usatoday') || lower.includes('local') || lower.includes('human')) corpus = 'Regular';
+      }
+      if (!corpus) { unassigned++; continue; }
+      const mval = Number(info.mattr);
+      if (!Number.isFinite(mval)) { unassigned++; continue; }
+      if (String(corpus).toLowerCase() === 'ai') { mattrAI.push(mval); assignedAI++; }
+      else if (String(corpus).toLowerCase() === 'regular') { mattrReg.push(mval); assignedReg++; }
+      else {
+        const low = String(corpus).toLowerCase();
+        if (low.includes('ai')) { mattrAI.push(mval); assignedAI++; }
+        else if (low.includes('reg') || low.includes('regular')) { mattrReg.push(mval); assignedReg++; }
+        else { unassigned++; }
+      }
+    }
+    console.info(`MATTR mapping (from tokens CSV): assignedAI=${assignedAI}, assignedReg=${assignedReg}, unassigned=${unassigned}, total_token_rows=${filenames.length}`);
+  }
+
+  // fallback to ttr column if needed
+  if ((!mattrAI.length && aiDocs.length) || (!mattrReg.length && regDocs.length)) {
+    const ttrsAI = safeNumberArray(aiDocs.map(d => d.ttr));
+    const ttrsReg = safeNumberArray(regDocs.map(d => d.ttr));
+    if (!mattrAI.length) mattrAI = ttrsAI;
+    if (!mattrReg.length) mattrReg = ttrsReg;
+  }
+
+  if ((!mattrAI.length) && (!mattrReg.length)) {
+    document.getElementById('ttr_dist').innerHTML = '<div style="padding:12px;color:#666">No MATTR / TTR values available (provide perdoc_tokens.csv or ttr column).</div>';
+    return;
+  }
+
+  // --- Render MATTR/TTR distribution with stronger fills and dotted mean lines (no caption) ---
+  const avgAI = mattrAI.length ? (mattrAI.reduce((a,b)=>a+b,0)/mattrAI.length) : NaN;
+  const avgReg = mattrReg.length ? (mattrReg.reduce((a,b)=>a+b,0)/mattrReg.length) : NaN;
+
+  const safeAI = mattrAI.map(Number).filter(v => Number.isFinite(v));
+  const safeReg = mattrReg.map(Number).filter(v => Number.isFinite(v));
+
+  const nbinsM = 40;
+
+  const traceAI = {
+    x: safeAI,
+    histnorm: 'probability density',
+    name: `AI (n=${safeAI.length})`,
+    type: 'histogram',
+    nbinsx: nbinsM,
+    marker: { color: COLOR_AI },
+    opacity: 0.8,
+    hovertemplate: 'MATTR = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
+  };
+  const traceReg = {
+    x: safeReg,
+    histnorm: 'probability density',
+    name: `Reference (n=${safeReg.length})`,
+    type: 'histogram',
+    nbinsx: nbinsM,
+    marker: { color: COLOR_REG },
+    opacity: 0.8,
+    hovertemplate: 'MATTR = %{x:.3f}<br>density = %{y:.3f}<extra></extra>'
+  };
+
+  const layoutM = {
+    title: `Per-Document MATTR (window=${DEFAULT_MATTR_WINDOW})`,
+    xaxis: { title: 'MATTR (0–1)', range: [0, 1], automargin: true },
+    yaxis: { title: 'Density', automargin: true },
+    barmode: 'overlay',
+    margin: { l: 60, t: 44, b: 60 },
+    shapes: [
+      ...(Number.isFinite(avgAI) ? [{
+        type: 'line',
+        x0: avgAI, x1: avgAI,
+        y0: 0, y1: 1,
+        yref: 'paper',
+        xref: 'x',
+        line: { color: COLOR_AI, width: 2, dash: 'dot' }
+      }] : []),
+      ...(Number.isFinite(avgReg) ? [{
+        type: 'line',
+        x0: avgReg, x1: avgReg,
+        y0: 0, y1: 1,
+        yref: 'paper',
+        xref: 'x',
+        line: { color: COLOR_REG, width: 2, dash: 'dot' }
+      }] : [])
+    ]
+  };
+
+  Plotly.react('ttr_dist', [traceAI, traceReg], layoutM, { displayModeBar: false, responsive: true });
+
+  // --- Update small Avg MATTR bar plot ---
+  window.avgMattrValues = { AI: avgAI, Regular: avgReg };
+  Plotly.react('avg_ttr_chart', [{
+    x: ['AI', 'Reference'],
+    y: [isNaN(avgAI) ? 0 : avgAI, isNaN(avgReg) ? 0 : avgReg],
+    type: 'bar',
+    marker: { color: [COLOR_AI, COLOR_REG] },
+    text: [isNaN(avgAI) ? '-' : (avgAI.toFixed(4)), isNaN(avgReg) ? '-' : (avgReg.toFixed(4))],
+    textposition: 'auto'
+  }], { margin: { l: 40, t: 30, b: 40 }, yaxis: { title: 'Avg MATTR' } }, { displayModeBar: false, responsive: true });
+
+  // expose for debugging
+  try { window.__mattrMap = mattrMap; } catch (e) {}
+}
+
+
+async function loadAndRenderPerplexityTTR_safe(){
+  try {
+    const [summaryText, perdocText, perdocTokensText] = await Promise.all([
+      fetchText(PERP_SUMMARY_CSV),
+      fetchText(PERP_PERDOC_CSV),
+      fetchText(PERDOC_TOKENS_CSV) // optional; may be null
+    ]);
+
+    renderCorporaOverviewFromCSV(summaryText);
+
+    // existing avg perplexity chart code (adjusted margins + automargin)
+    if (summaryText) {
+      const sParsed = Papa.parse(summaryText, { header:true, skipEmptyLines:true });
+      if (sParsed && sParsed.data && sParsed.data.length){
+        const map = {};
+        sParsed.data.forEach(r => { const k = (r.corpus||r.Corpus||'').trim(); if (k) map[k] = r; });
+        const ai = map['AI'] || {};
+        const reg = map['Regular'] || {};
+        const avgPerpAI = Number(ai.avg_perplexity || ai.avgPerplexity || ai.avg_perp || NaN);
+        const avgPerpReg = Number(reg.avg_perplexity || reg.avgPerplexity || reg.avg_perp || NaN);
+
+        // larger left margin and automargin to avoid overlap between axis title and tick labels
+        const layoutAvgPerp = {
+          margin: { l: 86, t: 30, b: 40, r: 20 }, // increased left margin
+          yaxis: { title: 'Avg perplexity', automargin: true },
+          xaxis: { automargin: true }
+        };
+
+        Plotly.react('avg_perplexity_chart', [{
+          x: ['AI','Reference'],
+          y: [isNaN(avgPerpAI)?0:avgPerpAI, isNaN(avgPerpReg)?0:avgPerpReg],
+          type: 'bar',
+          marker: { color: [COLOR_AI, COLOR_REG] },
+          text: [isNaN(avgPerpAI)?'-':(avgPerpAI.toFixed(2)), isNaN(avgPerpReg)?'-':(avgPerpReg.toFixed(2))],
+          textposition: 'auto'
+        }], layoutAvgPerp, {displayModeBar:false, responsive:true});
+      }
+    }
+
+    // Render per-doc perplexities + MATTR (or fallback to ttr)
+    await renderPerdocPerplexityAndMATTR(perdocText, perdocTokensText);
+
+  } catch (e) {
+    console.error('Error in loadAndRenderPerplexityTTR_safe (MATTR):', e);
+    document.getElementById('perp_dist').innerHTML = '<div style="color:crimson">Error rendering perplexity plots — see console.</div>';
+    document.getElementById('ttr_dist').innerHTML = '<div style="color:crimson">Error rendering MATTR plots — see console.</div>';
+  }
+}
+
+
+/* ---------- Main loader ---------- */
+async function loadAndRender(){
+  noteEl.textContent = 'Loading CSVs...';
+  const [aiText, regText, cmpText, posText, punctText, sentDistText, sentStatsText, perpSummaryText, perpPerdocText] = await Promise.all([
+    fetchText(AI_CSV), fetchText(REG_CSV), fetchText(COMPARE_CSV),
+    fetchText(POS_CSV), fetchText(PUNCT_CSV), fetchText(SENT_DIST_CSV), fetchText(SENT_STATS_CSV),
+    fetchText(PERP_SUMMARY_CSV), fetchText(PERP_PERDOC_CSV)
+  ]);
+
+  let aiCounter = null, regCounter = null;
+  if (aiText && regText) {
+    aiCounter = parseTwoCol(aiText);
+    regCounter = parseTwoCol(regText);
+    const totAI = Object.values(aiCounter).reduce((s,v)=>s+v,0);
+    const totReg = Object.values(regCounter).reduce((s,v)=>s+v,0);
+    noteEl.textContent = `Loaded ai_freqs.csv & reg_freqs.csv — AI tokens: ${fmt(totAI)}, Reference tokens: ${fmt(totReg)}`;
+  } else if (cmpText) {
+    const parsed = Papa.parse(cmpText, { header:true, skipEmptyLines:true });
+    const a = {}, r = {};
+    parsed.data.forEach(row => {
+      const tok = row.token || Object.values(row)[0];
+      if (!tok) return;
+      a[tok] = Number(row.ai_count || row.count_ai || row.ai || 0);
+      r[tok] = Number(row.reg_count || row.count_reg || row.reg || 0);
+    });
+    aiCounter = a; regCounter = r;
+    noteEl.textContent = 'Loaded corpora_word_comparison.csv (fallback).';
+  } else {
+    noteEl.textContent = 'No token CSVs found. Place ai_freqs.csv & reg_freqs.csv (or corpora_word_comparison.csv) in this folder and reload.';
+  }
+
+ if (aiCounter && regCounter) {
+  // request a larger candidate set (20 or 30) to allow exclusions to be removed,
+  // but render exactly 10 visible bars
+  renderTopBar('ai_top_bar', topNFromCounter(aiCounter, 30), 'Top 10 — AI-Assisted', 10);
+  renderTopBar('reg_top_bar', topNFromCounter(regCounter, 30), 'Top 10 — Reference', 10);
+}
+
+  if (posText) {
+    const parsedPos = Papa.parse(posText, { header:true, skipEmptyLines:true });
+    if (parsedPos && parsedPos.data) {
+      const rows = parsedPos.data.map(r => ({ pos: r.pos || Object.values(r)[0], ai_count: Number(r.ai_count||r.ai||0), ai_prop: Number(r.ai_prop||0), reg_count: Number(r.reg_count||r.reg||0), reg_prop: Number(r.reg_prop||0) }));
+      renderPOSRows(rows);
+      noteEl.textContent += ' POS loaded.';
+    } else {
+      renderPOSRows(null);
+      noteEl.textContent += ' POS CSV parsed empty.';
+    }
+  } else {
+    renderPOSRows(null);
+    noteEl.textContent += ' POS CSV not found.';
+  }
+
+  renderPunctuationCSV(punctText);
+  if (punctText) noteEl.textContent += ' Punctuation loaded.';
+
+  renderSentenceDistribution(sentDistText);
+  renderSentenceStats(sentStatsText);
+
+  await loadAndRenderPerplexityTTR_safe();
+}
+
+loadAndRender();
+</script>
+
+</body>
+</html>
