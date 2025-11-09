@@ -307,15 +307,15 @@ async function fetchText(url){
 function fmt(n){ return (n===null||n===undefined||n==="") ? "-" : new Intl.NumberFormat().format(Number(n)); }
 
 /* ---------- Filenames ---------- */
-const AI_CSV = 'ai_freqs.csv';
-const REG_CSV = 'reg_freqs.csv';
-const COMPARE_CSV = 'corpora_word_comparison.csv';
-const POS_CSV = 'pos_compare.csv';
-const PUNCT_CSV = 'punctuation_compare.csv';
-const PERP_SUMMARY_CSV = 'perplexity_summary.csv';
-const PERP_PERDOC_CSV = 'perplexity_perdoc.csv';
-const SENT_DIST_CSV = 'sentence_length_distribution.csv';
-const SENT_STATS_CSV = 'sentence_length_stats.csv';
+const AI_CSV = 'docs/ai_freqs.csv';
+const REG_CSV = 'docs.reg_freqs.csv';
+const COMPARE_CSV = 'docs/corpora_word_comparison.csv';
+const POS_CSV = 'docs/pos_compare.csv';
+const PUNCT_CSV = 'docs.punctuation_compare.csv';
+const PERP_SUMMARY_CSV = 'docs/perplexity_summary.csv';
+const PERP_PERDOC_CSV = 'docs/perplexity_perdoc.csv';
+const SENT_DIST_CSV = 'docs/sentence_length_distribution.csv';
+const SENT_STATS_CSV = 'docs.sentence_length_stats.csv';
 
 const PERDOC_TOKENS_CSV = 'perdoc_tokens.csv'; // NEW: optional file with token sequences per document
 const DEFAULT_MATTR_WINDOW = 50; 
